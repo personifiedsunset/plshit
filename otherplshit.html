@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026/27 Premier League — Squads & Lore Hub</title>
+  <link rel="stylesheet" href="css/saves.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>2026/27 Premier League — Squads & Lore Database</h1>
+        <p>Currency: Pounds/Sterling (£) • Format: 11v11 (Changed from 8v8 prior to 2025/26) • Planet Team ≠ Planets National Team</p>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn"
+  onclick="window.location.href='matchcenter.html'">
+  Match Center
+</button>
+</button>
+        <button class="nav-btn active" onclick="switchTab('squads', this)">Clubs & Squads</button>
+        <button class="nav-btn" onclick="switchTab('lore', this)">History & Lore</button>
+        <button class="nav-btn" onclick="switchTab('rivalries', this)">Rivalries & Derbies</button>
+        <button class="nav-btn" onclick="switchTab('tables', this)">Past League Tables</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: SQUADS -->
+    <div id="tab-squads" class="section active">
+      <div class="team-pills" id="team-pills"></div>
+      <div class="club-banner" id="club-banner"></div>
+
+      <div class="controls">
+        <input type="text" id="player-search" class="search-input" placeholder="Search player, nationality, or note (or prefix 'ALL:' to search entire league)..." oninput="renderPlayers()">
+        <button class="filter-btn active" onclick="setPosFilter('ALL', this)">All</button>
+        <button class="filter-btn" onclick="setPosFilter('GK', this)">GK</button>
+        <button class="filter-btn" onclick="setPosFilter('DEF', this)">DEF</button>
+        <button class="filter-btn" onclick="setPosFilter('MID', this)">MID</button>
+        <button class="filter-btn" onclick="setPosFilter('FWD', this)">FWD</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Current OVR</th>
+              <th>Rating Progression</th>
+              <th>Pos</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Nationality</th>
+              <th>Notes / Transfers</th>
+            </tr>
+          </thead>
+          <tbody id="squad-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: LORE & HISTORY -->
+    <div id="tab-lore" class="section">
+      <div class="grid-2" id="lore-grid"></div>
+    </div>
+
+    <!-- TAB 3: RIVALRIES -->
+    <div id="tab-rivalries" class="section">
+      <div class="grid-2" id="rivalries-grid"></div>
+    </div>
+
+    <!-- TAB 4: PAST TABLES -->
+    <div id="tab-tables" class="section">
+      <div class="season-tabs">
+        <button class="nav-btn active" onclick="renderPastTable('2025/26', this)">2025/26 (38 GP)</button>
+        <button class="nav-btn" onclick="renderPastTable('2024/25', this)">2024/25 (38 GP)</button>
+        <button class="nav-btn" onclick="renderPastTable('2023/24', this)">2023/24 (38 GP)</button>
+        <button class="nav-btn" onclick="renderPastTable('2022/23', this)">2022/23 (19 GP)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Team</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF:GA</th>
+              <th>GD</th>
+              <th>Pts</th>
+            </tr>
+          </thead>
+          <tbody id="past-table-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/squads-lore.js"></script>
+</body>
+</html>

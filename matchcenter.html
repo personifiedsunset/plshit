@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026/27 Premier League — Match Center & Live Stats</title>
+  <link rel="stylesheet" href="css/matchcenter.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>2026/27 Premier League — Match Center</h1>
+        <p>Auto-calculated Standings, Golden Boot, Playmakers & Full Match Logs</p>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn"
+  onclick="window.location.href='otherplshit.html'">
+  Squads & Lore
+        <button class="nav-btn active" onclick="switchTab('table', this)">Live Table</button>
+        <button class="nav-btn" onclick="switchTab('matches', this)">Match Logs</button>
+        <button class="nav-btn" onclick="switchTab('stats', this)">Scorers & Assisters</button>
+        <button class="nav-btn accent-outline" onclick="switchTab('import', this)">+ Import / Log Matches</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: LIVE TABLE -->
+    <div id="tab-table" class="section active">
+      <div class="table-wrap">
+        <table class="league-table">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Team</th>
+              <th>P</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>PTS</th>
+              <th>Form</th>
+            </tr>
+          </thead>
+          <tbody id="live-table-body"></tbody>
+        </table>
+      </div>
+      <div class="legend-bar">
+        <span><i class="dot ucl"></i> Champions League (1–4)</span>
+        <span><i class="dot uel"></i> Europa League (5)</span>
+        <span><i class="dot uecl"></i> Conference League (6)</span>
+        <span><i class="dot rel"></i> Relegation (18–20)</span>
+      </div>
+    </div>
+
+    <!-- TAB 2: MATCH LOGS -->
+    <div id="tab-matches" class="section">
+      <div class="controls">
+        <select id="gw-filter" class="select-input" onchange="renderMatches()">
+          <option value="ALL">All Gameweeks</option>
+        </select>
+        <select id="team-filter" class="select-input" onchange="renderMatches()">
+          <option value="ALL">All Teams</option>
+        </select>
+        <input type="text" id="match-search" class="search-input" placeholder="Search scorer, assister, or match event..." oninput="renderMatches()">
+      </div>
+      <div id="matches-list" class="matches-grid"></div>
+    </div>
+
+    <!-- TAB 3: SCORERS & ASSISTERS -->
+    <div id="tab-stats" class="section">
+      <div class="stats-grid">
+        <div class="table-wrap">
+          <div class="panel-header">Golden Boot (Goals)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Goals</th>
+              </tr>
+            </thead>
+            <tbody id="scorers-body"></tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <div class="panel-header">Playmaker Award (Assists)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Assists</th>
+              </tr>
+            </thead>
+            <tbody id="assisters-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: IMPORT / LOG MATCHES -->
+    <div id="tab-import" class="section">
+      <div class="import-box">
+        <h3>Paste Match Logs (Append New Games or Replace Season)</h3>
+        <p class="muted">Paste raw match logs straight from your doc (using your standard <code>GW X</code>, <code>TEAM A 2-1 TEAM B</code>, <code>Lineups:</code>, and timeline format). Goals, assists, cards, and table points are parsed automatically.</p>
+        <textarea id="raw-match-input" rows="16" placeholder="GW 12&#10;TIGERS 1-1 BRIGHTON&#10;Lineups:&#10;Tigers (4-2-3-1):&#10;GK: Quiven - 7.2&#10;...&#10;1’ - Kickoff&#10;34’ - Vyra goal 1-0. Quivana slipped a pass to Vyra...&#10;90 + 3’ - FT"></textarea>
+        <div class="import-actions">
+          <button class="nav-btn active" onclick="importMatches(true)">Append New Matches</button>
+          <button class="nav-btn" onclick="importMatches(false)">Replace All Saved Matches</button>
+          <button class="nav-btn danger" onclick="resetToDefault()">Reset to Sample Data</button>
+        </div>
+        <div id="import-status" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/matchcenterv2.js"></script>
+</body>
+</html>
