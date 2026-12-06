@@ -1,11 +1,5 @@
 /* ============================================================
-   2026/27 CUSTOM PREMIER LEAGUE — MATCH CENTER V2
-   Rebuilt parser, standings, match logs, leaderboards and storage.
-
-   Starting snapshot: end of GW11.
-   Imported matches from GW12 onward update that snapshot.
-   Matches from GW1-GW11 may be displayed, but are NOT added
-   to the seeded totals (to prevent double-counting).
+   2026/27 CUSTOM PREMIER LEAGUE — MATCH CENTER V3 (MERGED)
    ============================================================ */
 
 "use strict";
@@ -18,39 +12,20 @@ const TEAMS = [
 ];
 
 const TEAM_ALIASES = {
-  "ARSENAL": "Arsenal",
-  "BRIGHTON": "Brighton",
-  "CHELSEA": "Chelsea",
-  "CLANK TEAM": "Clank Team",
-  "CLANK": "Clank Team",
-  "DOORS FC": "Doors FC",
-  "DOORS": "Doors FC",
-  "J-TEAM": "J-Team",
-  "LIVERPOOL": "Liverpool",
-  "LONA FC": "Lona FC",
-  "LONA": "Lona FC",
-  "MAGIC TEAM": "Magic Team",
-  "MANCHESTER CITY": "Manchester City",
-  "MAN CITY": "Manchester City",
-  "MEWNA FC": "Mewna FC",
-  "MEWNA": "Mewna FC",
-  "MINISO FC": "Miniso FC",
-  "MINISO": "Miniso FC",
-  "NOAKS": "Noaks",
-  "PLANET TEAM": "Planet Team",
-  "RAPTORS": "Raptors",
-  "ROSACEAE FC": "Rosaceae FC",
-  "ROSACEAE": "Rosaceae FC",
-  "SONDICO": "Sondico",
-  "TIGERS": "Tigers",
-  "TOTTENHAM HOTSPUR": "Tottenham Hotspur",
-  "TOTTENHAM": "Tottenham Hotspur",
-  "SPURS": "Tottenham Hotspur",
-  "WHEELAVIL CITY": "Wheelavil City",
-  "WHEELAVIL": "Wheelavil City"
+  "ARSENAL": "Arsenal", "BRIGHTON": "Brighton", "CHELSEA": "Chelsea",
+  "CLANK TEAM": "Clank Team", "CLANK": "Clank Team", "DOORS FC": "Doors FC", "DOORS": "Doors FC",
+  "J-TEAM": "J-Team", "LIVERPOOL": "Liverpool", "LONA FC": "Lona FC", "LONA": "Lona FC",
+  "MAGIC TEAM": "Magic Team", "MANCHESTER CITY": "Manchester City", "MAN CITY": "Manchester City",
+  "MEWNA FC": "Mewna FC", "MEWNA": "Mewna FC", "MINISO FC": "Miniso FC", "MINISO": "Miniso FC",
+  "NOAKS": "Noaks", "PLANET TEAM": "Planet Team", "RAPTORS": "Raptors",
+  "ROSACEAE FC": "Rosaceae FC", "ROSACEAE": "Rosaceae FC", "SONDICO": "Sondico",
+  "TIGERS": "Tigers", "TOTTENHAM HOTSPUR": "Tottenham Hotspur", "TOTTENHAM": "Tottenham Hotspur", "SPURS": "Tottenham Hotspur",
+  "WHEELAVIL CITY": "Wheelavil City", "WHEELAVIL": "Wheelavil City"
 };
 
 const BASE_THROUGH_GW = 11;
+const PLAYER_STATS_BASELINE_GW = 11;
+const REVIEW_STORAGE_KEY = "pl_2026_27_goal_reviews_v1";
 const STORAGE_KEY = "pl_2026_27_gw12_plus_v2";
 
 const BASE_STANDINGS = {
@@ -76,121 +51,201 @@ const BASE_STANDINGS = {
   "Wheelavil City":    { p: 11, w: 2, d: 2, l: 7, gf: 6, ga: 17, pts: 8, form: ["d", "l", "w", "w", "l"] }
 };
 
-const BASE_GOALS = {
-  "Raze|Noaks": 10,
-  "Sanmi|Clank Team": 9,
-  "Kifo|Raptors": 8,
-  "Salamiya|Manchester City": 8,
-  "Sienna|Tottenham Hotspur": 8,
-  "Vyra|Tigers": 8,
-  "Hornet|Doors FC": 7,
-  "Mewra|Mewna FC": 7,
-  "Emmillia|Brighton": 6,
-  "Earth|Planet Team": 6,
-  "Gordon|Raptors": 6,
-  "Gulianna|Rosaceae FC": 6,
-  "Mimmia|J-Team": 6,
-  "Ruvianna|Rosaceae FC": 6,
-  "Tride|J-Team": 6,
-  "Varissa|Sondico": 6,
-  "Zaedra|Miniso FC": 5,
-  "Cyan|Doors FC": 4,
-  "Demilade|Doors FC": 4,
-  "Gashparada|Liverpool": 4,
-  "Jannie|Chelsea": 4,
-  "Jodia|Rosaceae FC": 4,
-  "Mars|Magic Team": 4,
-  "Mewni|Mewna FC": 4,
-  "Nastya|Manchester City": 4,
-  "Pavo|Lona FC": 4,
-  "Uicanna|J-Team": 4,
-  "Wizardi|Magic Team": 4,
-  "Xíama|Tottenham Hotspur": 4
+const BASE_PLAYER_STATS = {
+  "Arsenal": [
+    ["Vaelyn", 11, 11, 0, 3, 3, 3, 0, 0, 7.94], ["Kenzallia", 11, 11, 0, 2, 1, 1, 0, 0, 7.73],
+    ["Ribi", 11, 11, 0, 2, 4, 0, 0, 0, 7.64], ["n7", 11, 11, 0, 3, 1, 0, 0, 0, 7.35],
+    ["Nivia", 6, 1, 5, 1, 1, 0, 0, 0, 7.44], ["Mestoviski", 11, 11, 0, 0, 1, 0, 0, 1, 7.18],
+    ["Mark", 11, 10, 1, 1, 2, 0, 0, 0, 7.15], ["Enceladus", 11, 10, 1, 1, 1, 0, 0, 0, 7.13],
+    ["Vegan", 11, 11, 0, 0, 0, 1, 0, 1, 7.04], ["Josh", 11, 11, 0, 0, 0, 0, 0, 1, 6.99],
+    ["James", 11, 11, 0, 1, 0, 0, 0, 1, 6.97], ["Cosmo", 11, 11, 0, 0, 0, 0, 0, 1, 6.88],
+    ["Miloya", 1, 0, 1, 0, 1, 0, 0, 0, 7.70], ["Isabella", 2, 0, 2, 0, 0, 0, 0, 0, 7.10],
+    ["Rania", 3, 0, 3, 0, 0, 0, 0, 0, 6.55], ["Temi", 0, 0, 0, 0, 0, 0, 0, 0, null],
+    ["Dizio", 0, 0, 0, 0, 0, 0, 0, 0, null], ["Diona", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Brighton": [
+    ["Nini", 11, 11, 0, 2, 3, 0, 0, 0, 7.55], ["Emmillia", 11, 11, 0, 6, 0, 0, 0, 0, 7.45],
+    ["Levlyn", 11, 11, 0, 2, 4, 0, 0, 0, 7.35], ["Madeleine", 11, 11, 0, 0, 2, 0, 0, 0, 7.27],
+    ["Avira", 11, 11, 0, 3, 2, 0, 0, 0, 7.16], ["Renika", 11, 11, 0, 0, 1, 0, 0, 1, 7.05],
+    ["Giosi", 11, 11, 0, 1, 1, 1, 0, 0, 7.04], ["Arviel", 11, 11, 0, 0, 0, 0, 0, 1, 6.97],
+    ["Deki", 11, 11, 0, 0, 0, 0, 0, 1, 6.97], ["Verae", 11, 11, 0, 0, 0, 0, 0, 1, 6.83],
+    ["Jianko", 11, 11, 0, 0, 0, 1, 0, 1, 6.79]
+  ],
+  "Chelsea": [
+    ["Jannie", 11, 11, 0, 4, 5, 0, 0, 0, 7.86], ["Sakura", 11, 11, 0, 2, 0, 1, 0, 0, 7.64],
+    ["Dahlia", 11, 11, 0, 0, 0, 0, 0, 3, 7.57], ["Alissa", 11, 11, 0, 2, 1, 0, 0, 0, 7.52],
+    ["Evangeline", 11, 11, 0, 1, 2, 0, 0, 0, 7.50], ["Melianna", 11, 11, 0, 3, 3, 0, 0, 0, 7.36],
+    ["Marco", 11, 11, 0, 1, 1, 0, 0, 0, 7.26], ["Jessianna", 11, 11, 0, 0, 0, 0, 0, 3, 7.20],
+    ["Jadevrie", 11, 11, 0, 0, 0, 0, 0, 3, 7.06], ["Delhia", 11, 11, 0, 0, 0, 0, 0, 3, 6.98],
+    ["Umbriel", 11, 11, 0, 0, 0, 0, 0, 3, 6.88], ["Jesliane", 0, 0, 0, 0, 0, 0, 0, 0, null],
+    ["Aurie", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Clank Team": [
+    ["Sanmi", 11, 11, 0, 9, 4, 0, 0, 0, 8.06], ["Clank", 11, 11, 0, 0, 3, 0, 0, 0, 7.76],
+    ["Rachet", 11, 11, 0, 3, 3, 0, 0, 0, 7.57], ["Ranmo", 11, 11, 0, 1, 2, 0, 0, 0, 7.62],
+    ["Quark", 11, 11, 0, 0, 0, 0, 0, 5, 7.60], ["Flanc", 11, 11, 0, 2, 2, 0, 0, 0, 7.45],
+    ["Jaint", 11, 11, 0, 0, 1, 0, 0, 0, 7.30], ["Naze", 11, 11, 0, 0, 0, 0, 0, 5, 7.28],
+    ["Nefari", 11, 11, 0, 0, 1, 0, 0, 0, 7.18], ["Klash", 11, 11, 0, 0, 0, 0, 0, 5, 7.18],
+    ["Vask", 11, 11, 0, 0, 0, 0, 0, 5, 7.12]
+  ],
+  "Doors FC": [
+    ["Demilade", 11, 11, 0, 4, 8, 0, 0, 0, 8.23], ["Hornet", 11, 11, 0, 7, 3, 2, 0, 0, 8.09],
+    ["Demeerah", 11, 11, 0, 2, 3, 0, 0, 0, 7.73], ["Callisto", 11, 11, 0, 0, 3, 1, 0, 0, 7.62],
+    ["Cyan", 11, 11, 0, 4, 1, 0, 0, 0, 7.53], ["Rebet", 11, 11, 0, 1, 0, 1, 0, 0, 7.25],
+    ["Piscla", 11, 11, 0, 0, 0, 0, 0, 1, 7.15], ["Vonyela", 11, 11, 0, 0, 0, 0, 0, 1, 6.97],
+    ["Koa", 11, 11, 0, 0, 0, 0, 0, 1, 6.88], ["White", 3, 0, 3, 0, 1, 0, 0, 0, 7.00],
+    ["Mimas", 11, 11, 0, 0, 0, 0, 0, 1, 6.85], ["Rhea", 11, 11, 0, 0, 0, 0, 0, 1, 6.83],
+    ["Europa", 3, 0, 3, 0, 1, 0, 0, 0, 6.63], ["Io", 1, 0, 1, 0, 0, 0, 0, 0, 6.00]
+  ],
+  "J-Team": [
+    ["Tride", 9, 9, 0, 6, 8, 1, 1, 0, 8.37], ["Uicanna", 11, 11, 0, 4, 8, 0, 0, 0, 8.19],
+    ["Mimmia", 11, 11, 0, 6, 3, 1, 0, 0, 7.86], ["Veeronica", 11, 11, 0, 2, 1, 0, 0, 0, 7.52],
+    ["Sprig", 11, 11, 0, 3, 0, 0, 0, 0, 7.46], ["Aliga", 11, 11, 0, 0, 1, 0, 0, 0, 7.45],
+    ["Gaia", 11, 11, 0, 2, 0, 0, 0, 0, 7.35], ["Mira", 11, 11, 0, 0, 1, 0, 0, 1, 7.25],
+    ["Glitch", 3, 2, 1, 0, 1, 0, 0, 0, 7.33], ["Gos", 11, 11, 0, 0, 0, 0, 0, 1, 7.05],
+    ["Juno", 11, 11, 0, 0, 0, 0, 0, 1, 6.95], ["Nyx", 11, 11, 0, 0, 0, 0, 0, 1, 6.91],
+    ["Mock", 0, 0, 0, 0, 0, 0, 0, 0, null], ["Quila", 0, 0, 0, 0, 0, 0, 0, 0, null],
+    ["Aello", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Liverpool": [
+    ["Yikuyuki", 6, 6, 0, 3, 2, 0, 0, 0, 8.10], ["Madia", 11, 11, 0, 0, 5, 0, 0, 0, 7.83],
+    ["Norasuta", 11, 11, 0, 3, 3, 1, 0, 0, 7.69], ["MrNugget", 11, 11, 0, 3, 1, 0, 0, 0, 7.51],
+    ["Kerem", 11, 11, 0, 1, 2, 0, 0, 0, 7.49], ["Selenia", 11, 11, 0, 0, 0, 0, 0, 2, 7.31],
+    ["Gashparada", 11, 11, 0, 4, 0, 0, 0, 0, 7.25], ["Richards", 5, 5, 0, 1, 0, 1, 0, 0, 7.20],
+    ["Loskoto", 11, 11, 0, 0, 0, 0, 0, 2, 7.18], ["Watowski", 11, 11, 0, 0, 1, 0, 0, 2, 7.05],
+    ["Garret", 11, 11, 0, 0, 0, 0, 0, 2, 7.04], ["Lunaria", 11, 11, 0, 0, 0, 0, 0, 2, 7.00]
+  ],
+  "Lona FC": [
+    ["Pavo", 11, 11, 0, 4, 0, 0, 0, 0, 7.02], ["Zenis", 11, 11, 0, 3, 2, 0, 0, 0, 7.01],
+    ["Kess", 11, 11, 0, 1, 2, 0, 0, 0, 6.90], ["Rollo", 11, 11, 0, 0, 3, 0, 0, 0, 6.88],
+    ["Lunie", 11, 11, 0, 0, 1, 0, 0, 0, 6.81], ["Nyara", 11, 11, 0, 0, 1, 1, 0, 0, 6.72],
+    ["Kairo", 11, 11, 0, 1, 0, 0, 0, 2, 6.72], ["Tolv", 11, 11, 0, 0, 0, 0, 0, 2, 6.59],
+    ["Arven", 11, 11, 0, 0, 0, 0, 0, 2, 6.57], ["Mirek", 11, 11, 0, 0, 0, 0, 0, 2, 6.55],
+    ["Ivara", 11, 11, 0, 0, 0, 0, 0, 2, 6.55]
+  ],
+  "Magic Team": [
+    ["Vena", 11, 11, 0, 2, 6, 0, 0, 0, 7.86], ["Wizardi", 11, 11, 0, 4, 1, 0, 0, 0, 7.78],
+    ["Mars", 11, 9, 2, 4, 2, 0, 0, 0, 7.70], ["Rubbia", 11, 9, 2, 2, 1, 0, 0, 0, 7.59],
+    ["Dasko", 11, 11, 0, 0, 2, 0, 0, 0, 7.46], ["Magico", 11, 8, 3, 3, 0, 0, 0, 0, 7.40],
+    ["Yttrina", 8, 7, 1, 0, 2, 0, 0, 0, 7.41], ["Glassia", 11, 11, 0, 0, 0, 0, 0, 1, 7.25],
+    ["Voliz", 11, 11, 0, 0, 0, 0, 0, 1, 7.12], ["Malissa", 8, 4, 4, 0, 1, 0, 0, 0, 7.02],
+    ["Mollic", 11, 11, 0, 0, 0, 0, 0, 1, 7.02], ["Silell", 11, 11, 0, 0, 0, 0, 0, 1, 6.97],
+    ["Lovia", 11, 11, 0, 0, 0, 0, 0, 1, 6.95], ["Nia", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Manchester City": [
+    ["Nastya", 11, 11, 0, 4, 4, 0, 0, 0, 7.94], ["Salamiya", 11, 11, 0, 8, 2, 0, 0, 0, 7.84],
+    ["Kayte", 11, 11, 0, 2, 4, 0, 0, 0, 7.73], ["Arjin", 11, 11, 0, 1, 2, 1, 0, 2, 7.64],
+    ["Elliane", 11, 11, 0, 0, 3, 0, 0, 2, 7.62], ["Liora", 11, 11, 0, 1, 1, 0, 0, 0, 7.35],
+    ["Sure", 11, 11, 0, 0, 1, 0, 0, 0, 7.35], ["Vaze", 11, 11, 0, 0, 0, 1, 0, 0, 7.33],
+    ["Vonia", 11, 11, 0, 0, 0, 0, 0, 2, 7.05], ["Mina", 11, 11, 0, 0, 0, 0, 0, 2, 6.88],
+    ["Sali", 11, 11, 0, 0, 0, 0, 0, 2, 6.73], ["Holliane", 0, 0, 0, 0, 0, 0, 0, 0, null],
+    ["Saria", 0, 0, 0, 0, 0, 0, 0, 0, null], ["Giona", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Mewna FC": [
+    ["Mewra", 11, 11, 0, 7, 5, 0, 0, 0, 8.10], ["Mewni", 11, 11, 0, 4, 2, 1, 0, 0, 7.64],
+    ["Sky", 11, 11, 0, 1, 0, 0, 0, 0, 7.51], ["Lemion", 11, 11, 0, 1, 2, 0, 0, 0, 7.51],
+    ["Chase", 11, 11, 0, 1, 1, 0, 0, 0, 7.46], ["Rüble", 11, 11, 0, 0, 2, 0, 0, 0, 7.34],
+    ["Röcky", 11, 11, 0, 0, 0, 0, 0, 3, 7.32], ["Nerima", 11, 11, 0, 0, 0, 0, 0, 3, 7.08],
+    ["Urina", 11, 11, 0, 0, 0, 0, 0, 3, 7.02], ["Züma", 11, 11, 0, 0, 0, 0, 0, 3, 6.99],
+    ["Nariu", 11, 11, 0, 0, 0, 0, 0, 3, 6.96], ["Macti", 0, 0, 0, 0, 0, 0, 0, 0, null],
+    ["Merina", 2, 0, 2, 0, 0, 0, 0, 0, 6.80]
+  ],
+  "Miniso FC": [
+    ["Zaedra", 11, 10, 1, 5, 2, 0, 0, 0, 7.86], ["Velina", 11, 11, 0, 1, 2, 0, 0, 0, 7.65],
+    ["Fer", 11, 11, 0, 1, 3, 0, 0, 0, 7.55], ["Buford", 11, 11, 0, 0, 0, 0, 0, 1, 7.44],
+    ["Velvyra", 9, 9, 0, 1, 1, 0, 0, 0, 7.41], ["Nitsi", 11, 11, 0, 1, 1, 1, 0, 1, 7.36],
+    ["Phin", 11, 11, 0, 3, 1, 0, 0, 0, 7.30], ["Divon", 3, 2, 1, 1, 0, 0, 0, 0, 7.20],
+    ["Gallie", 9, 9, 0, 0, 1, 0, 0, 0, 7.18], ["Ariav", 11, 11, 0, 0, 0, 0, 0, 1, 7.10],
+    ["Candice", 11, 11, 0, 0, 0, 0, 0, 1, 7.00], ["Peter", 11, 11, 0, 0, 0, 0, 0, 1, 6.99],
+    ["Lora", 5, 3, 2, 0, 0, 0, 0, 0, 6.84], ["Varia", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Noaks": [
+    ["Raze", 11, 11, 0, 10, 5, 0, 0, 0, 8.17], ["Pleco", 11, 11, 0, 2, 5, 1, 0, 0, 7.84],
+    ["Neptri", 11, 11, 0, 2, 5, 0, 0, 0, 7.73], ["Dark", 11, 10, 1, 2, 2, 0, 0, 0, 7.61],
+    ["Ash", 11, 11, 0, 1, 0, 0, 0, 0, 7.51], ["Viriane", 4, 3, 1, 1, 2, 0, 0, 0, 7.60],
+    ["Harmonéa", 5, 4, 1, 2, 0, 0, 0, 0, 7.32], ["Elliot", 11, 11, 0, 0, 0, 0, 0, 0, 7.16],
+    ["Razia", 11, 11, 0, 0, 1, 0, 0, 0, 7.14], ["Neptro", 7, 6, 1, 1, 0, 0, 0, 0, 7.08],
+    ["Prixa", 11, 11, 0, 0, 0, 0, 0, 0, 6.98], ["Joris", 11, 11, 0, 0, 0, 0, 0, 0, 6.95],
+    ["Harvey", 11, 11, 0, 0, 0, 0, 0, 0, 6.91], ["Canvas", 1, 1, 0, 0, 1, 0, 0, 0, 7.40],
+    ["Lyfe", 2, 0, 2, 1, 0, 0, 0, 0, 7.20], ["Weslam", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Planet Team": [
+    ["Venus", 11, 11, 0, 2, 4, 0, 0, 0, 7.94], ["Jupiter", 11, 11, 0, 0, 0, 0, 0, 4, 7.75],
+    ["Earth", 11, 11, 0, 6, 0, 0, 0, 0, 7.69], ["Ganymede", 11, 11, 0, 0, 3, 0, 0, 0, 7.61],
+    ["Oddo", 11, 11, 0, 1, 1, 0, 0, 0, 7.45], ["Mercury", 11, 11, 0, 0, 2, 0, 0, 0, 7.37],
+    ["Neptune", 11, 11, 0, 2, 0, 0, 0, 0, 7.24], ["Uranus", 11, 11, 0, 0, 0, 0, 0, 4, 7.17],
+    ["Theia", 11, 11, 0, 0, 0, 0, 0, 4, 7.14], ["Titan", 11, 11, 0, 0, 0, 0, 0, 4, 7.05],
+    ["Crystia", 11, 11, 0, 0, 0, 0, 0, 4, 7.12]
+  ],
+  "Raptors": [
+    ["Kifo", 11, 11, 0, 8, 1, 0, 0, 0, 7.60], ["Gordon", 11, 11, 0, 6, 4, 0, 0, 0, 7.53],
+    ["Dusk", 11, 11, 0, 0, 4, 0, 0, 0, 7.35], ["Undesse", 11, 11, 0, 0, 4, 0, 0, 0, 7.11],
+    ["Jarone", 11, 11, 0, 1, 1, 0, 0, 0, 7.03], ["Kypi", 11, 11, 0, 0, 1, 0, 0, 0, 6.95],
+    ["Ykto", 11, 11, 0, 1, 0, 0, 0, 3, 6.60], ["Escana", 11, 11, 0, 0, 0, 0, 0, 3, 6.59],
+    ["Vesta", 11, 11, 0, 0, 0, 0, 0, 3, 6.60], ["Kass", 11, 11, 0, 0, 0, 0, 0, 3, 6.54],
+    ["Lonia", 11, 11, 0, 0, 0, 0, 0, 3, 6.49], ["Moki", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Rosaceae FC": [
+    ["Gulianna", 11, 11, 0, 6, 0, 0, 0, 0, 7.65], ["Ruvianna", 11, 11, 0, 6, 0, 0, 0, 3, 7.96],
+    ["Vivaynia", 11, 11, 0, 2, 7, 1, 1, 0, 8.03], ["Miriadus", 11, 11, 0, 1, 6, 0, 0, 0, 7.75],
+    ["Jodia", 11, 11, 0, 4, 4, 0, 0, 0, 7.59], ["Polonia", 11, 11, 0, 1, 0, 0, 0, 3, 7.56],
+    ["Aimmia", 11, 11, 0, 0, 2, 0, 0, 0, 7.45], ["Rhenia", 11, 11, 0, 1, 0, 0, 0, 0, 7.41],
+    ["Sarah", 11, 11, 0, 0, 1, 0, 0, 3, 7.31], ["Melvie", 11, 11, 0, 0, 1, 0, 0, 3, 7.17],
+    ["Sorael", 11, 11, 0, 0, 0, 0, 0, 3, 7.44], ["Vaeliane", 3, 2, 1, 1, 0, 0, 0, 0, 7.33],
+    ["Lillia", 2, 0, 2, 0, 0, 0, 0, 0, 7.00]
+  ],
+  "Sondico": [
+    ["Varissa", 11, 10, 1, 6, 0, 0, 0, 0, 7.86], ["Ykoma", 11, 11, 0, 0, 1, 0, 0, 0, 7.73],
+    ["Urissa", 11, 11, 0, 1, 2, 0, 0, 0, 7.59], ["Sanarata", 11, 11, 0, 1, 4, 1, 0, 0, 7.55],
+    ["Kravashki", 11, 10, 1, 0, 1, 0, 0, 0, 7.38], ["Craz", 11, 11, 0, 0, 1, 0, 0, 3, 7.32],
+    ["VebVec", 11, 11, 0, 0, 0, 0, 0, 3, 7.31], ["Vila", 11, 11, 0, 0, 0, 0, 0, 3, 7.25],
+    ["Retro", 11, 11, 0, 0, 0, 0, 0, 3, 7.20], ["Saturn", 10, 9, 1, 0, 1, 1, 0, 0, 7.18],
+    ["Rowan", 11, 11, 0, 0, 0, 0, 0, 3, 7.12], ["Satomi", 5, 4, 1, 1, 0, 0, 0, 0, 6.88],
+    ["Julic", 2, 1, 1, 0, 0, 0, 0, 0, 6.90], ["Sorianna", 1, 1, 0, 0, 0, 0, 0, 0, 6.50],
+    ["Hamila", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Tottenham Hotspur": [
+    ["Xíama", 6, 5, 1, 4, 4, 1, 0, 0, 8.33], ["Sienna", 11, 11, 0, 8, 1, 0, 0, 0, 7.64],
+    ["Gary", 11, 11, 0, 0, 2, 0, 0, 0, 7.36], ["Valso", 11, 11, 0, 1, 1, 0, 0, 3, 7.35],
+    ["Sunev", 11, 11, 0, 0, 3, 1, 0, 0, 7.33], ["Richard", 11, 11, 0, 0, 0, 0, 0, 3, 7.25],
+    ["Strotto", 11, 11, 0, 3, 2, 0, 0, 0, 7.24], ["Threa", 11, 11, 0, 0, 0, 0, 0, 3, 7.17],
+    ["Slipp", 8, 5, 3, 1, 2, 1, 0, 0, 7.10], ["Jarie", 11, 11, 0, 0, 0, 0, 0, 3, 7.08],
+    ["Anev", 11, 11, 0, 0, 0, 0, 0, 3, 7.06], ["Siess", 11, 11, 0, 0, 0, 0, 0, 3, 7.03],
+    ["Glitch", 2, 2, 0, 1, 0, 0, 0, 0, 7.65]
+  ],
+  "Tigers": [
+    ["Vyra", 11, 11, 0, 8, 0, 0, 0, 0, 7.75], ["Quiven", 11, 11, 0, 0, 0, 0, 0, 4, 7.63],
+    ["Vaylo", 11, 11, 0, 1, 2, 0, 0, 0, 7.46], ["Webit", 11, 11, 0, 2, 1, 0, 0, 0, 7.39],
+    ["Quivana", 11, 11, 0, 1, 5, 0, 0, 0, 7.39], ["Navia", 11, 11, 0, 0, 0, 0, 0, 4, 7.25],
+    ["Taviel", 11, 11, 0, 0, 0, 0, 0, 4, 7.24], ["Quorra", 11, 11, 0, 0, 2, 1, 0, 0, 7.22],
+    ["Pimora", 11, 11, 0, 1, 0, 1, 0, 4, 7.18], ["Vymel", 11, 11, 0, 0, 1, 0, 0, 0, 7.14],
+    ["Mevian", 11, 11, 0, 0, 0, 0, 0, 4, 7.00], ["Lomira", 0, 0, 0, 0, 0, 0, 0, 0, null]
+  ],
+  "Wheelavil City": [
+    ["Rivette", 11, 11, 0, 2, 0, 0, 0, 0, 7.04], ["Lyra", 11, 11, 0, 1, 2, 0, 0, 0, 6.97],
+    ["Mika", 11, 11, 0, 1, 1, 0, 0, 0, 6.94], ["Davies", 11, 11, 0, 0, 0, 0, 0, 0, 6.86],
+    ["Axel", 11, 11, 0, 1, 0, 0, 0, 0, 6.82], ["Marina", 11, 11, 0, 1, 0, 0, 0, 2, 6.76],
+    ["Jade", 11, 11, 0, 0, 0, 0, 0, 2, 6.62], ["Scott", 11, 11, 0, 0, 0, 0, 0, 2, 6.61],
+    ["Grayson", 11, 11, 0, 0, 0, 0, 0, 2, 6.54], ["Vera", 11, 11, 0, 0, 0, 0, 0, 2, 6.48],
+    ["Diesel", 11, 11, 0, 0, 0, 0, 0, 2, 6.42]
+  ]
 };
 
-const BASE_ASSISTS = {
-  "Demilade|Doors FC": 8,
-  "Tride|J-Team": 8,
-  "Uicanna|J-Team": 8,
-  "Vivaynia|Rosaceae FC": 7,
-  "Miriadus|Rosaceae FC": 6,
-  "Vena|Magic Team": 6,
-  "Jannie|Chelsea": 5,
-  "Madia|Liverpool": 5,
-  "Mewra|Mewna FC": 5,
-  "Neptri|Noaks": 5,
-  "Pleco|Noaks": 5,
-  "Quivana|Tigers": 5,
-  "Raze|Noaks": 5,
-  "Dusk|Raptors": 4,
-  "Gordon|Raptors": 4,
-  "Jodia|Rosaceae FC": 4,
-  "Kayte|Manchester City": 4,
-  "Levlyn|Brighton": 4,
-  "Nastya|Manchester City": 4,
-  "Ribi|Arsenal": 4,
-  "Sanarata|Sondico": 4,
-  "Sanmi|Clank Team": 4,
-  "Undesse|Raptors": 4,
-  "Venus|Planet Team": 4,
-  "Xíama|Tottenham Hotspur": 4,
-  "Callisto|Doors FC": 3,
-  "Clank|Clank Team": 3,
-  "Elliane|Manchester City": 3,
-  "Fer|Miniso FC": 3,
-  "Ganymede|Planet Team": 3,
-  "Madeleine|Brighton": 3,
-  "Melianna|Chelsea": 3,
-  "Mimmia|J-Team": 3,
-  "Norasuta|Liverpool": 3,
-  "Rachet|Clank Team": 3,
-  "Rollo|Lona FC": 3,
-  "Sunev|Tottenham Hotspur": 3,
-  "Vaelyn|Arsenal": 3
-};
+function buildBaselineStatMap(statIndex) {
+  const result = {};
+  for (const [team, players] of Object.entries(BASE_PLAYER_STATS)) {
+    for (const player of players) {
+      const name = player[0];
+      const value = player[statIndex];
+      if (value > 0) result[`${name}|${team}`] = value;
+    }
+  }
+  return result;
+}
 
-
-const DEFAULT_LOGS = `GW 12
-CLANK TEAM 3-2 LONA
-Lineups:
-Clank Team (3-4-3):
-GK: Quark - 6.8
-CB: Naze - 6.7
-CB: Klash - 6.6
-CB: Vask - 6.7
-LM: Jaint - 7.1
-CM: Clank - 8.8
-CM: Nefari - 7.2
-RM: Flanc - 7.3
-LW: Sanmi - 8.7
-RW: Ranmo - 7.2
-ST: Rachet - 8.4
-
-Lona FC (4-3-3 Attack):
-GK: Arven - 6.0
-LB: Ivara - 6.4
-CB: Mirek - 6.2
-CB: Tolv - 6.3
-RB: Kairo - 6.5
-CM: Rollo - 6.9
-CM: Nyara - 7.5
-CAM: Zenis - 7.7
-LW: Lunie - 6.8
-RW: Kess - 6.9
-ST: Pavo - 8.5
-
-Timeline:
-1’ - Kickoff
-21’ - Clank goal 1-0. Sanmi cut inside from the left and laid it off to Clank 25 yards out, who unleashed an absolute screamer into the top corner past Arven.
-39’ - Rachet goal 2-0. Clank glided past Nyara in midfield and slipped a crisp through ball to Rachet, who finished it calmly past Arven.
-45’ - 2 mins of stoppage time
-45 + 2’ - HT
-46’ - Kickoff
-49’ - Sanmi goal 3-0. Rachet held up the ball on the edge of the box before flicking it into the path of Sanmi, who slotted it cleanly past Arven.
-78’ - Pavo goal 3-1. Zenis threaded a lovely pass between Klash and Vask to Pavo, who spun and fired into the bottom corner past Quark.
-87’ - Pavo goal 3-2. Nyara won the ball back in midfield and played a ball over the top to Pavo, who volleyed it first time past Quark to set up a tense finish.
-90’ - 4 mins of stoppage time
-90 + 4’ - FT`;
+const BASE_GOALS = buildBaselineStatMap(4);
+const BASE_ASSISTS = buildBaselineStatMap(5);
+const DEFAULT_LOGS = "";
 
 function normalizeTeam(raw) {
   const clean = String(raw || "").trim();
@@ -199,28 +254,28 @@ function normalizeTeam(raw) {
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[ch]));
 }
 
 function getSavedRawLogs() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) ?? DEFAULT_LOGS;
-  } catch (error) {
-    console.warn("Match Center: localStorage is unavailable.", error);
-    return DEFAULT_LOGS;
-  }
+  try { return localStorage.getItem(STORAGE_KEY) ?? DEFAULT_LOGS; } 
+  catch (error) { return DEFAULT_LOGS; }
 }
 
 function saveRawLogs(raw) {
-  try {
-    localStorage.setItem(STORAGE_KEY, raw);
-    return true;
-  } catch (error) {
-    console.error("Match Center: could not save match logs.", error);
-    return false;
-  }
+  try { localStorage.setItem(STORAGE_KEY, raw); return true; } 
+  catch (error) { return false; }
+}
+
+function getSavedReviews() {
+  try { return JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "{}"); } 
+  catch (error) { return {}; }
+}
+
+function saveReviews(reviews) {
+  try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews)); return true; } 
+  catch (error) { return false; }
 }
 
 function parseRawLogs(rawText) {
@@ -268,7 +323,7 @@ function parseRawLogs(rawText) {
         lineups: [],
         timeline: [],
         goals: [],
-        assists: [],
+        cards: [],
         parseWarnings: []
       };
 
@@ -288,7 +343,7 @@ function parseRawLogs(rawText) {
       continue;
     }
 
-    if (/^\d+(?:\s*\+\s*\d+)?\s*[’']\s*-/.test(line)) {
+    if (/^\d+(?:\s*\+\s*\d+)?\s*[’']\s*[-–—]/.test(line)) {
       mode = "timeline";
     }
 
@@ -299,6 +354,27 @@ function parseRawLogs(rawText) {
 
       const goal = extractGoalAndAssist(line, currentMatch);
       if (goal) currentMatch.goals.push(goal);
+
+      // --- Parse Cards ---
+      if (/yellow card|red card/i.test(line)) {
+        const playersByTeam = getPlayersFromLineups(currentMatch);
+        const homeRoster = playersByTeam[currentMatch.home] || [];
+        const awayRoster = playersByTeam[currentMatch.away] || [];
+        
+        // Find the player mentioned in the line
+        const allPlayers = [...homeRoster, ...awayRoster];
+        const foundPlayer = allPlayers.find(p => line.toLowerCase().includes(p.toLowerCase()));
+
+        if (foundPlayer) {
+          const team = homeRoster.some(p => p.toLowerCase() === foundPlayer.toLowerCase()) ? currentMatch.home : currentMatch.away;
+          if (/yellow card/i.test(line)) {
+            currentMatch.cards.push({ player: foundPlayer, team, type: "yellow" });
+          }
+          if (/red card/i.test(line)) {
+            currentMatch.cards.push({ player: foundPlayer, team, type: "red" });
+          }
+        }
+      }
     }
   }
 
@@ -308,16 +384,12 @@ function parseRawLogs(rawText) {
 
 function minuteToNumber(minuteText) {
   const parts = String(minuteText).match(/(\d+)(?:\s*\+\s*(\d+))?/);
-
   if (!parts) return 0;
-
   return Number(parts[1]) + (Number(parts[2] || 0) / 100);
 }
 
 function extractGoalAndAssist(line, match) {
-  const goalRegex =
-    /^(\d+(?:\s*\+\s*\d+)?)\s*[’']\s*-\s*(.+?)\s+(goal|own goal)\s+(\d+)\s*[-–]\s*(\d+)(?:[.!:]?\s*(.*))?$/i;
-
+  const goalRegex = /^(\d+(?:\s*\+\s*\d+)?)\s*[’']\s*[-–—]?\s*(.+?)\s+(goal|own goal)\s+(\d+)\s*[-–—]\s*(\d+)(?:[.!:]?\s*(.*))?$/i;
   const found = line.match(goalRegex);
   if (!found) return null;
 
@@ -328,452 +400,310 @@ function extractGoalAndAssist(line, match) {
   const newAwayScore = Number.parseInt(found[5], 10);
   const description = String(found[6] || "").replace(/^[\s.!:]+/, "");
 
-  const previousGoal = match.goals.length
-    ? match.goals[match.goals.length - 1]
-    : null;
-
-  const previousHomeScore = previousGoal
-    ? previousGoal.homeScore
-    : 0;
-
-  const previousAwayScore = previousGoal
-    ? previousGoal.awayScore
-    : 0;
+  const previousGoal = match.goals.length ? match.goals[match.goals.length - 1] : null;
+  const previousHomeScore = previousGoal ? previousGoal.homeScore : 0;
+  const previousAwayScore = previousGoal ? previousGoal.awayScore : 0;
 
   let scoringTeam = null;
+  if (newHomeScore > previousHomeScore) scoringTeam = match.home;
+  else if (newAwayScore > previousAwayScore) scoringTeam = match.away;
 
-  if (newHomeScore > previousHomeScore) {
-    scoringTeam = match.home;
-  } else if (newAwayScore > previousAwayScore) {
-    scoringTeam = match.away;
-  } else {
-    const homeGoalsSoFar = match.goals.filter(
-      goal => goal.team === match.home
-    ).length;
-
-    const awayGoalsSoFar = match.goals.filter(
-      goal => goal.team === match.away
-    ).length;
-
-    if (newHomeScore > homeGoalsSoFar) {
-      scoringTeam = match.home;
-    } else if (newAwayScore > awayGoalsSoFar) {
-      scoringTeam = match.away;
-    }
-  }
-
-  if (!scoringTeam) {
-    match.parseWarnings.push(
-      `Could not identify scoring team for: ${line}`
-    );
-    return null;
-  }
-
+  if (!scoringTeam) return null;
   const ownGoal = goalType === "own goal";
-  const assister = ownGoal
-    ? ""
-    : findAssister(description, scorer);
 
   return {
-    minute,
-    minuteValue: minuteToNumber(minute),
-    player: scorer,
-    team: scoringTeam,
-    assister,
-    ownGoal,
-    homeScore: newHomeScore,
-    awayScore: newAwayScore,
-    description
+    minute, minuteValue: minuteToNumber(minute), player: scorer, team: scoringTeam,
+    assister: ownGoal ? "" : findAssister(description, scorer), ownGoal,
+    homeScore: newHomeScore, awayScore: newAwayScore, description
   };
 }
 
 function findAssister(description, scorer) {
   if (!description) return "";
-
   const text = description.replace(/\s+/g, " ").trim();
-
-  const explicit = text.match(
-    /\b(?:assisted by|assist by)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*)/i
-  );
-
-  if (explicit && explicit[1].toLowerCase() !== scorer.toLowerCase()) {
-    return explicit[1];
-  }
+  const explicit = text.match(/\b(?:assisted by|assist by)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*)/i);
+  if (explicit && explicit[1].toLowerCase() !== scorer.toLowerCase()) return explicit[1];
 
   const patterns = [
     /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*)\s+(?:cut inside|glided|drove|ran|surged|dribbled|carried|raced|broke|won the ball back|intercepted|recovered|held up|controlled|laid it off|flicked it|threaded|slipped|played|sent|delivered|crossed|passed|squared|pulled back|picked out|found|set up|fed)\b/i,
-
     /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*)'s\s+(?:pass|cross|through ball|delivery|layoff|flick)\b/i
   ];
-
   for (const pattern of patterns) {
     const found = text.match(pattern);
-
-    if (found && found[1].toLowerCase() !== scorer.toLowerCase()) {
-      return found[1];
-    }
+    if (found && found[1].toLowerCase() !== scorer.toLowerCase()) return found[1];
   }
-
-  const toPattern = text.match(
-    /\b([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*)\s+(?:passed|played|slipped|threaded|laid|flicked)\b/i
-  );
-
-  if (toPattern && toPattern[1].toLowerCase() !== scorer.toLowerCase()) {
-    return toPattern[1];
-  }
-
   return "";
 }
 
 function cloneBaseStandings() {
   const copy = {};
-
   for (const team of TEAMS) {
     const source = BASE_STANDINGS[team];
-
-    copy[team] = {
-      team,
-      p: source.p,
-      w: source.w,
-      d: source.d,
-      l: source.l,
-      gf: source.gf,
-      ga: source.ga,
-      gd: source.gf - source.ga,
-      pts: source.pts,
-      form: [...source.form]
-    };
+    copy[team] = { team, ...source, gd: source.gf - source.ga, form: [...source.form] };
   }
-
   return copy;
 }
 
-function cloneCountMap(source) {
-  return Object.fromEntries(
-    Object.entries(source).map(([key, value]) => [key, value])
-  );
-}
-
-function addCount(map, player, team, amount = 1) {
-  if (!player || !team) return;
-
-  const key = `${player}|${team}`;
-  map[key] = (map[key] || 0) + amount;
-}
-
 function addMatchToTable(table, match) {
-  const home = table[match.home];
-  const away = table[match.away];
-
-  if (!home || !away) {
-    match.parseWarnings.push(
-      "One or both teams are not in the configured team list."
-    );
-    return;
-  }
-
-  home.p++;
-  away.p++;
-
-  home.gf += match.homeScore;
-  home.ga += match.awayScore;
-
-  away.gf += match.awayScore;
-  away.ga += match.homeScore;
-
+  const home = table[match.home], away = table[match.away];
+  if (!home || !away) return;
+  home.p++; away.p++;
+  home.gf += match.homeScore; home.ga += match.awayScore;
+  away.gf += match.awayScore; away.ga += match.homeScore;
   if (match.homeScore > match.awayScore) {
-    home.w++;
-    away.l++;
-
-    home.pts += 3;
-
-    home.form.push("w");
-    away.form.push("l");
-
+    home.w++; away.l++; home.pts += 3; home.form.push("w"); away.form.push("l");
   } else if (match.homeScore < match.awayScore) {
-    away.w++;
-    home.l++;
-
-    away.pts += 3;
-
-    home.form.push("l");
-    away.form.push("w");
-
+    away.w++; home.l++; away.pts += 3; home.form.push("l"); away.form.push("w");
   } else {
-    home.d++;
-    away.d++;
-
-    home.pts++;
-    away.pts++;
-
-    home.form.push("d");
-    away.form.push("d");
+    home.d++; away.d++; home.pts++; away.pts++; home.form.push("d"); away.form.push("d");
   }
-
-  home.form = home.form.slice(-5);
-  away.form = away.form.slice(-5);
-
-  home.gd = home.gf - home.ga;
-  away.gd = away.gf - away.ga;
+  home.form = home.form.slice(-5); away.form = away.form.slice(-5);
+  home.gd = home.gf - home.ga; away.gd = away.gf - away.ga;
 }
 
 function buildAllData() {
   const raw = getSavedRawLogs();
   const matches = parseRawLogs(raw);
-
   const table = cloneBaseStandings();
-  const goals = cloneCountMap(BASE_GOALS);
-  const assists = cloneCountMap(BASE_ASSISTS);
+  const reviews = getSavedReviews();
 
-  const countedMatches = matches
+  // 1. Calculate League Table (GW12+)
+  const tableMatches = matches
     .filter(match => match.gw > BASE_THROUGH_GW)
-    .slice()
     .sort((a, b) => a.gw - b.gw);
 
-  for (const match of countedMatches) {
+  for (const match of tableMatches) {
     addMatchToTable(table, match);
+  }
 
-    for (const goal of match.goals) {
+  // 2. Calculate Player Stats (Baseline + GW12+)
+  const dynamicStats = JSON.parse(JSON.stringify(BASE_PLAYER_STATS));
+
+  // --- Initialize Rating Totals for Weighted Average ---
+  const ratingTotals = {};
+  for (const [team, players] of Object.entries(dynamicStats)) {
+    ratingTotals[team] = {};
+    for (const p of players) {
+      const apps = p[1] || 0;
+      const baseRating = p[9] ? parseFloat(p[9]) : 0;
+      ratingTotals[team][p[0].toLowerCase()] = {
+        sum: apps * baseRating,
+        count: baseRating > 0 ? apps : 0
+      };
+    }
+  }
+
+  for (const match of tableMatches) {
+    
+    // --- Add Appearances and Ratings from Lineups ---
+    let currentTeam = null;
+
+    for (const rawLine of match.lineups) {
+      const line = rawLine.trim().replace(/^#{1,6}\s*/, "").trim();
+      if (!line) continue;
+
+      // Detect team heading (e.g. "Tottenham Hotspur (5-3-2):" or "Arsenal")
+      const heading = normalizeTeam(
+        line.replace(/:\s*$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim()
+      );
+      if (TEAMS.includes(heading)) {
+        currentTeam = heading;
+        continue;
+      }
+
+      if (!currentTeam || !dynamicStats[currentTeam]) continue;
+
+      // Parse "SUB: Nivia - 6.9, Rania - 6.8"
+      if (/^SUB:/i.test(line)) {
+        const subNames = line.replace(/^SUB:\s*/i, "").split(",");
+        for (const s of subNames) {
+          const rMatch = s.match(/[-–]?\s*(\d+\.\d+)/);
+          const rating = rMatch ? parseFloat(rMatch[1]) : null;
+
+          const name = s
+            .replace(/\s*\([^)]*\)\s*$/, "")
+            .replace(/\s+-\s+\d+(?:\.\d+)?\s*$/, "")
+            .trim();
+
+          if (name) {
+            const player = dynamicStats[currentTeam].find(
+              p => p[0].toLowerCase() === name.toLowerCase()
+            );
+            if (player) {
+              player[1] += 1; // Total Apps
+              player[3] += 1; // Sub Apps
+              
+              if (rating && ratingTotals[currentTeam] && ratingTotals[currentTeam][name.toLowerCase()]) {
+                ratingTotals[currentTeam][name.toLowerCase()].sum += rating;
+                ratingTotals[currentTeam][name.toLowerCase()].count += 1;
+              }
+
+              // FIXED: Use 's' instead of 'rawEntry'
+              const tagMatch = s.match(/\(([^)]+)\)\s*$/);
+              if (tagMatch) {
+                const tags = tagMatch[1].toUpperCase().split(",").map(t => t.trim());
+                if (tags.includes("YC")) player[6] = (player[6] || 0) + 1;
+                if (tags.includes("RC")) player[7] = (player[7] || 0) + 1;
+              }
+            }
+          }
+        }
+        continue;
+      }
+
+      // Parse starters (e.g. "GK: Josh - 7.2")
+      const posMatch = line.match(/^[A-Z][A-Z0-9-]*:\s*(.+)$/i);
+      if (posMatch) {
+        const entry = posMatch[1];
+        const rMatch = entry.match(/[-–]?\s*(\d+\.\d+)/);
+        const rating = rMatch ? parseFloat(rMatch[1]) : null;
+
+        const name = entry
+          .replace(/\s*\([^)]*\)\s*$/, "")
+          .replace(/\s+-\s+\d+(?:\.\d+)?\s*$/, "")
+          .trim();
+
+        if (name) {
+          const player = dynamicStats[currentTeam].find(
+            p => p[0].toLowerCase() === name.toLowerCase()
+          );
+          if (player) {
+            player[1] += 1; // Total Apps
+            player[2] += 1; // Starts
+            
+            if (rating && ratingTotals[currentTeam] && ratingTotals[currentTeam][name.toLowerCase()]) {
+              ratingTotals[currentTeam][name.toLowerCase()].sum += rating;
+              ratingTotals[currentTeam][name.toLowerCase()].count += 1;
+            }
+
+            // FIXED: Use 'entry' instead of 'rawEntry'
+            const tagMatch = entry.match(/\(([^)]+)\)\s*$/);
+            if (tagMatch) {
+              const tags = tagMatch[1].toUpperCase().split(",").map(t => t.trim());
+              if (tags.includes("YC")) player[6] = (player[6] || 0) + 1;
+              if (tags.includes("RC")) player[7] = (player[7] || 0) + 1;
+            }
+          }
+        }
+      }
+    }
+
+    // --- Add Goals and Assists ---
+    const matchGoals = reviews[match.id]?.confirmed ? reviews[match.id].goals : match.goals;
+    for (const goal of matchGoals) {
       if (goal.ownGoal) continue;
-
-      addCount(goals, goal.player, goal.team);
-
-      if (goal.assister) {
-        addCount(assists, goal.assister, goal.team);
+      const teamStats = dynamicStats[goal.team];
+      if (teamStats) {
+        const player = teamStats.find(p => p[0].toLowerCase() === goal.player.toLowerCase());
+        if (player) player[4] += 1;
+        
+        if (goal.assister) {
+          const assister = teamStats.find(p => p[0].toLowerCase() === goal.assister.toLowerCase());
+          if (assister) assister[5] += 1;
+        }
       }
     }
   }
 
+  // --- Apply the New Calculated Averages ---
+  for (const [team, players] of Object.entries(dynamicStats)) {
+    for (const p of players) {
+      const tracker = ratingTotals[team]?.[p[0].toLowerCase()];
+      if (tracker && tracker.count > 0) {
+        p[9] = Number((tracker.sum / tracker.count).toFixed(2));
+      }
+    }
+  }
+
+  window.CURRENT_PLAYER_STATS = dynamicStats;
+
+  // Save to localStorage so the Squads & Lore page can read it
+try {
+  localStorage.setItem("pl_2026_27_live_stats", JSON.stringify(dynamicStats));
+} catch (e) {
+  console.warn("Could not save live stats to localStorage.");
+}
   const sortedTable = Object.values(table).sort((a, b) =>
-    b.pts - a.pts ||
-    b.gd - a.gd ||
-    b.gf - a.gf ||
-    a.team.localeCompare(b.team)
+    b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.localeCompare(b.team)
   );
 
   renderTable(sortedTable);
   populateFilters(matches);
   renderMatches(matches);
-  renderLeaderboard("scorers-body", goals);
-  renderLeaderboard("assisters-body", assists);
-
-  return {
-    matches,
-    table: sortedTable,
-    goals,
-    assists
-  };
+  renderNewStats();
 }
 
 function renderTable(rows) {
   const tbody = document.getElementById("live-table-body");
-
   if (!tbody) return;
-
   tbody.innerHTML = rows.map((row, index) => {
     const position = index + 1;
-    let zoneClass = "";
-
-        if (position <= 5) {
-      zoneClass = "zone-ucl";
-    } else if (position <= 7) {
-      zoneClass = "zone-uel";
-    } else if (position === 8) {
-      zoneClass = "zone-uecl";
-    } else if (position >= 18) {
-      zoneClass = "zone-rel";
-    }
-
-
-    const gd = row.gd > 0
-      ? `+${row.gd}`
-      : String(row.gd);
-
-    const form = row.form.map(result =>
-      `<span class="form-badge ${result}">${result.toUpperCase()}</span>`
-    ).join("");
-
-    return `
-      <tr class="${zoneClass}">
-        <td><strong>${position}</strong></td>
-        <td><strong>${escapeHTML(row.team)}</strong></td>
-        <td>${row.p}</td>
-        <td>${row.w}</td>
-        <td>${row.d}</td>
-        <td>${row.l}</td>
-        <td>${row.gf}</td>
-        <td>${row.ga}</td>
-        <td>${gd}</td>
-        <td><strong>${row.pts}</strong></td>
-        <td>${form || "—"}</td>
-      </tr>
-    `;
+    let zoneClass = position <= 5 ? "zone-ucl" : position <= 7 ? "zone-uel" : position === 8 ? "zone-uecl" : position >= 18 ? "zone-rel" : "";
+    const gd = row.gd > 0 ? `+${row.gd}` : String(row.gd);
+    const form = row.form.map(r => `<span class="form-badge ${r}">${r.toUpperCase()}</span>`).join("");
+    return `<tr class="${zoneClass}"><td><strong>${position}</strong></td><td><strong>${escapeHTML(row.team)}</strong></td><td>${row.p}</td><td>${row.w}</td><td>${row.d}</td><td>${row.l}</td><td>${row.gf}</td><td>${row.ga}</td><td>${gd}</td><td><strong>${row.pts}</strong></td><td>${form || "—"}</td></tr>`;
   }).join("");
 }
 
 function populateFilters(matches) {
   const gwSelect = document.getElementById("gw-filter");
   const teamSelect = document.getElementById("team-filter");
-
   if (!gwSelect || !teamSelect) return;
-
   const previousGW = gwSelect.value || "ALL";
   const previousTeam = teamSelect.value || "ALL";
-
-  const gameweeks = [...new Set(
-    matches.map(match => match.gw)
-  )].sort((a, b) => a - b);
-
-  gwSelect.innerHTML =
-    `<option value="ALL">All Gameweeks (${gameweeks.length})</option>` +
-    gameweeks.map(gw =>
-      `<option value="${gw}">GW ${gw}</option>`
-    ).join("");
-
-  teamSelect.innerHTML =
-    `<option value="ALL">All Teams</option>` +
-    TEAMS.map(team =>
-      `<option value="${escapeHTML(team)}">${escapeHTML(team)}</option>`
-    ).join("");
-
-  if (gameweeks.includes(Number(previousGW))) {
-    gwSelect.value = previousGW;
-  } else {
-    gwSelect.value = "ALL";
-  }
-
-  if (TEAMS.includes(previousTeam)) {
-    teamSelect.value = previousTeam;
-  } else {
-    teamSelect.value = "ALL";
-  }
+  const gameweeks = [...new Set(matches.map(m => m.gw))].sort((a, b) => a - b);
+  gwSelect.innerHTML = `<option value="ALL">All Gameweeks (${gameweeks.length})</option>` + gameweeks.map(gw => `<option value="${gw}">GW ${gw}</option>`).join("");
+  teamSelect.innerHTML = `<option value="ALL">All Teams</option>` + TEAMS.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+  gwSelect.value = gameweeks.includes(Number(previousGW)) ? previousGW : "ALL";
+  teamSelect.value = TEAMS.includes(previousTeam) ? previousTeam : "ALL";
 }
 
 function renderMatches(cachedMatches) {
   const matches = cachedMatches || parseRawLogs(getSavedRawLogs());
-
-  const gwSelect = document.getElementById("gw-filter");
-  const teamSelect = document.getElementById("team-filter");
-  const searchInput = document.getElementById("match-search");
+  const reviews = getSavedReviews();
   const container = document.getElementById("matches-list");
-
   if (!container) return;
 
-  const gwValue = gwSelect ? gwSelect.value : "ALL";
-  const teamValue = teamSelect ? teamSelect.value : "ALL";
-  const query = searchInput
-    ? searchInput.value.trim().toLowerCase()
-    : "";
+  const gwValue = document.getElementById("gw-filter")?.value || "ALL";
+  const teamValue = document.getElementById("team-filter")?.value || "ALL";
+  const query = document.getElementById("match-search")?.value.trim().toLowerCase() || "";
 
-  const filtered = matches.filter(match => {
-    if (gwValue !== "ALL" && String(match.gw) !== gwValue) {
-      return false;
-    }
-
-    if (
-      teamValue !== "ALL" &&
-      match.home !== teamValue &&
-      match.away !== teamValue
-    ) {
-      return false;
-    }
-
+  const filtered = matches.filter(m => {
+    if (gwValue !== "ALL" && String(m.gw) !== gwValue) return false;
+    if (teamValue !== "ALL" && m.home !== teamValue && m.away !== teamValue) return false;
     if (query) {
-      const goalText = match.goals.map(goal =>
-        `${goal.player} ${goal.assister} ${goal.team}`
-      ).join(" ");
-
-      const searchable = [
-        match.home,
-        match.away,
-        goalText,
-        match.lineups.join(" "),
-        match.timeline.join(" ")
-      ].join(" ").toLowerCase();
-
-      if (!searchable.includes(query)) {
-        return false;
-      }
+      const searchable = [m.home, m.away, m.goals.map(g => `${g.player} ${g.assister}`).join(" "), m.lineups.join(" "), m.timeline.join(" ")].join(" ").toLowerCase();
+      if (!searchable.includes(query)) return false;
     }
-
     return true;
-  }).slice().reverse();
+  }).reverse();
 
   if (!filtered.length) {
-    container.innerHTML = `
-      <div class="match-card">
-        <div class="match-header">
-          No matches found for these filters.
-        </div>
-      </div>
-    `;
+    container.innerHTML = `<div class="match-card"><div class="match-header">No matches found for these filters.</div></div>`;
     return;
   }
 
-  container.innerHTML = filtered.map((match, index) => {
-    const goalSummary = match.goals.length
-      ? match.goals.map(goal =>
-          `${escapeHTML(goal.player)}${
-            goal.assister
-              ? ` (${escapeHTML(goal.assister)})`
-              : ""
-          }`
-        ).join(", ")
-      : "No goals recorded";
-
-    const lineups = match.lineups.length
-      ? match.lineups.map(line =>
-          escapeHTML(line)
-        ).join("\n")
-      : "No lineup recorded.";
-
-    const timeline = match.timeline.length
-      ? match.timeline.map(event => {
-          let className = "";
-
-          if (/\bgoal\b|own goal/i.test(event)) {
-            className = "goal-event";
-          } else if (/yellow card|red card/i.test(event)) {
-            className = "card-event";
-          }
-
-          return `
-            <li class="${className}">
-              ${escapeHTML(event)}
-            </li>
-          `;
-        }).join("")
-      : "<li>No timeline recorded.</li>";
+  container.innerHTML = filtered.map((m, index) => {
+    const reviewedGoals = reviews[m.id]?.confirmed ? reviews[m.id].goals : m.goals;
+    const goalSummary = reviewedGoals.length ? reviewedGoals.map(g => `${escapeHTML(g.player)}${g.assister ? ` (${escapeHTML(g.assister)})` : ""}`).join(", ") : "No goals recorded";
+    const lineups = m.lineups.length ? m.lineups.map(l => escapeHTML(l)).join("<br>") : "No lineup recorded.";
+    const timeline = m.timeline.length ? m.timeline.map(e => `<li class="${/\bgoal\b|own goal/i.test(e) ? 'goal-event' : /yellow card|red card/i.test(e) ? 'card-event' : ''}">${escapeHTML(e)}</li>`).join("") : "<li>No timeline recorded.</li>";
 
     return `
       <article class="match-card" data-match-index="${index}">
         <div class="match-header" role="button" tabindex="0" aria-expanded="false">
-          <span class="gw-pill">GW ${match.gw}</span>
-
-          <span class="scoreline">
-            ${escapeHTML(match.home)}
-            ${match.homeScore} – ${match.awayScore}
-            ${escapeHTML(match.away)}
-          </span>
-
-          <span class="goals-summary">
-            ⚽ ${goalSummary} ▾
-          </span>
+          <span class="gw-pill">GW ${m.gw}</span>
+          <span class="scoreline">${escapeHTML(m.home)} ${m.homeScore} – ${m.awayScore} ${escapeHTML(m.away)}</span>
+          <span class="goals-summary">⚽ ${goalSummary} ▾</span>
         </div>
-
         <div class="match-details">
+                   <div class="match-actions">
+            <button type="button" class="edit-match-button" onclick="editMatch('${escapeHTML(m.id)}')">✏️ Edit Matchlog</button>
+            <button type="button" class="delete-match-button" onclick="deleteMatch('${escapeHTML(m.id)}')">🗑 Delete Match</button>
+          </div>
           <div class="details-grid">
-
-            <div class="detail-col">
-              <h4>Lineups &amp; Ratings</h4>
-              <div class="lineup-block">${lineups}</div>
-            </div>
-
-            <div class="detail-col">
-              <h4>Match Timeline</h4>
-              <ul class="timeline-list">${timeline}</ul>
-            </div>
-
+            <div class="detail-col"><h4>Lineups &amp; Ratings</h4><div class="lineup-block">${lineups}</div></div>
+            <div class="detail-col"><h4>Match Timeline</h4><ul class="timeline-list">${timeline}</ul></div>
           </div>
         </div>
       </article>
@@ -781,208 +711,446 @@ function renderMatches(cachedMatches) {
   }).join("");
 }
 
-function renderLeaderboard(tbodyId, countMap) {
-  const tbody = document.getElementById(tbodyId);
-
-  if (!tbody) return;
-
-  const rows = Object.entries(countMap).map(([key, count]) => {
-    const separator = key.lastIndexOf("|");
-
-    return {
-      player: key.slice(0, separator),
-      team: key.slice(separator + 1),
-      count
-    };
-  }).sort((a, b) =>
-    b.count - a.count ||
-    a.player.localeCompare(b.player) ||
-    a.team.localeCompare(b.team)
-  );
-
-  if (!rows.length) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="4">No data recorded yet.</td>
-      </tr>
-    `;
-    return;
-  }
-
-  tbody.innerHTML = rows.slice(0, 25).map((row, index) => `
-    <tr>
-      <td><strong>${index + 1}</strong></td>
-      <td><strong>${escapeHTML(row.player)}</strong></td>
-      <td>${escapeHTML(row.team)}</td>
-      <td><strong>${row.count}</strong></td>
-    </tr>
-  `).join("");
-}
-
 function importMatches(append) {
   const inputEl = document.getElementById("raw-match-input");
   const statusEl = document.getElementById("import-status");
-
   if (!inputEl || !statusEl) return;
 
   const incoming = inputEl.value.trim();
-
-  if (!incoming) {
-    statusEl.textContent = "Paste match text first.";
-    return;
-  }
+  if (!incoming) return statusEl.textContent = "Paste match text first.";
 
   const incomingMatches = parseRawLogs(incoming);
+  if (!incomingMatches.length) return statusEl.textContent = "No fixtures recognised.";
 
-  if (!incomingMatches.length) {
-    statusEl.textContent =
-      "No fixtures were recognised. Check the GW and TEAM 2-1 TEAM header format.";
+  if (window.editingMatchId) {
+    if (incomingMatches.length !== 1) return statusEl.textContent = "Edit mode accepts one match at a time.";
+    const editingId = window.editingMatchId;
+    const existingRaw = getSavedRawLogs();
+    const lines = existingRaw.split(/\r?\n/);
+    const headerRegex = /^([A-Za-zÀ-ÿ0-9\s\-&'.]+?)\s+(\d+)\s*[-–]\s*(\d+)\s+([A-Za-zÀ-ÿ0-9\s\-&'.]+)$/;
+    let currentGW = 12, start = -1, end = lines.length;
+
+    for (let i = 0; i < lines.length; i++) {
+      const gwMatch = lines[i].trim().match(/^GW\s*(\d+)/i);
+      if (gwMatch) { currentGW = Number.parseInt(gwMatch[1], 10); continue; }
+      const header = lines[i].trim().match(headerRegex);
+      if (header && `${currentGW}|${normalizeTeam(header[1])}|${normalizeTeam(header[4])}` === editingId) { start = i; break; }
+    }
+    if (start === -1) return statusEl.textContent = "Original match not found.";
+
+    for (let i = start + 1; i < lines.length; i++) {
+      if (/^GW\s*\d+/i.test(lines[i].trim()) || headerRegex.test(lines[i].trim())) { end = i; break; }
+    }
+
+    const replacementLines = incoming.split(/\r?\n/).filter(l => !/^GW\s*\d+/i.test(l.trim()));
+    while (replacementLines.length && replacementLines[0].trim() === "") replacementLines.shift();
+    
+    const updatedRaw = [...lines.slice(0, start), ...replacementLines, ...lines.slice(end)].join("\n");
+    
+    if (saveRawLogs(updatedRaw)) {
+      window.editingMatchId = null;
+      inputEl.value = "";
+      buildAllData();
+      statusEl.textContent = "Matchlog updated successfully.";
+    }
     return;
   }
 
   const existingRaw = getSavedRawLogs();
-  const existingMatches = append
-    ? parseRawLogs(existingRaw)
-    : [];
+  const existingIds = new Set(parseRawLogs(existingRaw).map(m => m.id));
+  const freshMatches = incomingMatches.filter(m => !existingIds.has(m.id));
+  
+  if (append && freshMatches.length === 0) return statusEl.textContent = "Nothing imported: fixtures already exist.";
 
-  const existingIds = new Set(
-    existingMatches.map(match => match.id)
-  );
-
-  const freshMatches = incomingMatches.filter(
-    match => !existingIds.has(match.id)
-  );
-
-  const duplicates = incomingMatches.length - freshMatches.length;
-
-  if (append && freshMatches.length === 0) {
-    statusEl.textContent =
-      "Nothing imported: all recognised fixtures already exist in the saved logs.";
-    return;
+  const updated = append ? `${existingRaw.trim()}\n\n${incoming}` : incoming;
+  if (saveRawLogs(updated)) {
+    inputEl.value = "";
+    buildAllData();
+    statusEl.textContent = `${freshMatches.length} new match(es) imported.`;
   }
-
-  if (append && duplicates > 0 && freshMatches.length > 0) {
-    statusEl.textContent =
-      `${duplicates} duplicate fixture(s) detected. Import the new fixtures separately to avoid duplicate records.`;
-    return;
-  }
-
-  const updated = append
-    ? `${existingRaw.trim()}\n\n${incoming}`
-    : incoming;
-
-  if (!saveRawLogs(updated)) {
-    statusEl.textContent =
-      "Could not save. Your browser may have blocked local storage.";
-    return;
-  }
-
-  inputEl.value = "";
-
-  buildAllData();
-
-  const oldGWMatches = incomingMatches.filter(
-    match => match.gw <= BASE_THROUGH_GW
-  ).length;
-
-  let message =
-    `${incomingMatches.length} match(es) imported and saved. Table and player statistics updated.`;
-
-  if (oldGWMatches) {
-    message +=
-      ` ${oldGWMatches} match(es) from GW ${BASE_THROUGH_GW} or earlier are retained in the logs but excluded from calculations because those gameweeks are already in the starting snapshot.`;
-  }
-
-  statusEl.textContent = message;
 }
 
 function resetToDefault() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
-    console.warn("Could not clear saved match logs.", error);
-  }
-
-  const inputEl = document.getElementById("raw-match-input");
-  const statusEl = document.getElementById("import-status");
-
-  if (inputEl) inputEl.value = "";
-
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(REVIEW_STORAGE_KEY);
+  document.getElementById("raw-match-input").value = "";
   buildAllData();
+  document.getElementById("import-status").textContent = "Reset to sample data.";
+}
 
-  if (statusEl) {
-    statusEl.textContent =
-      "Reset to the GW12 sample match and GW11 starting snapshot.";
-  }
+function clearAllImportedLogs() {
+  if (!confirm("Delete ALL imported logs?")) return;
+  saveRawLogs("");
+  saveReviews({});
+  buildAllData();
+  document.getElementById("import-status").textContent = "All logs cleared.";
 }
 
 function switchTab(tabId, button) {
-  document.querySelectorAll(".section").forEach(section => {
-    section.classList.remove("active");
-  });
-
-  const target = document.getElementById(`tab-${tabId}`);
-
-  if (target) {
-    target.classList.add("active");
-  }
-
-  document.querySelectorAll("header .nav-btn").forEach(navButton => {
-    navButton.classList.remove("active");
-  });
-
-  if (button) {
-    button.classList.add("active");
-  }
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(`tab-${tabId}`)?.classList.add("active");
+  document.querySelectorAll("header .nav-btn").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  
+  if (tabId === "stats") renderNewStats(); // Automatically render stats when tab is clicked
 }
 
-function attachMatchCardEvents() {
-  const container = document.getElementById("matches-list");
+function editMatch(matchId) {
+  const raw = getSavedRawLogs();
+  const lines = raw.split(/\r?\n/);
+  const headerRegex = /^([A-Za-zÀ-ÿ0-9\s\-&'.]+?)\s+(\d+)\s*[-–]\s*(\d+)\s+([A-Za-zÀ-ÿ0-9\s\-&'.]+)$/;
+  let currentGW = 12, start = -1, end = lines.length;
 
-  if (!container || container.dataset.eventsAttached === "true") {
+  for (let i = 0; i < lines.length; i++) {
+    const gw = lines[i].trim().match(/^GW\s*(\d+)/i);
+    if (gw) { currentGW = Number.parseInt(gw[1], 10); continue; }
+    const header = lines[i].trim().match(headerRegex);
+    if (header && `${currentGW}|${normalizeTeam(header[1])}|${normalizeTeam(header[4])}` === matchId) { start = i; break; }
+  }
+  if (start === -1) return alert("Match not found.");
+
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^GW\s*\d+/i.test(lines[i].trim()) || headerRegex.test(lines[i].trim())) { end = i; break; }
+  }
+  
+  document.getElementById("raw-match-input").value = `GW ${currentGW}\n` + lines.slice(start, end).join("\n");
+  window.editingMatchId = matchId;
+  switchTab("import", document.querySelector('.nav-btn[onclick*="import"]'));
+  document.getElementById("import-status").textContent = "Editing matchlog. Make changes, then click Append.";
+}
+
+function deleteMatch(matchId) {
+  if (!confirm("Delete this match log?")) return;
+  const raw = getSavedRawLogs();
+  const lines = raw.split(/\r?\n/);
+  const headerRegex = /^([A-Za-zÀ-ÿ0-9\s\-&'.]+?)\s+(\d+)\s*[-–]\s*(\d+)\s+([A-Za-zÀ-ÿ0-9\s\-&'.]+)$/;
+  let currentGW = 12, start = -1;
+
+  for (let i = 0; i < lines.length; i++) {
+    const gw = lines[i].trim().match(/^GW\s*(\d+)/i);
+    if (gw) { currentGW = Number.parseInt(gw[1], 10); continue; }
+    const header = lines[i].trim().match(headerRegex);
+    if (header && `${currentGW}|${normalizeTeam(header[1])}|${normalizeTeam(header[4])}` === matchId) { start = i; break; }
+  }
+  if (start === -1) return alert("Match not found.");
+  
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^GW\s*\d+/i.test(lines[i].trim()) || headerRegex.test(lines[i].trim())) { end = i; break; }
+  }
+
+  const updatedRaw = [...lines.slice(0, start), ...lines.slice(end)].join("\n").trim();
+  const reviews = getSavedReviews();
+  delete reviews[matchId];
+  
+  saveReviews(reviews);
+  saveRawLogs(updatedRaw);
+  buildAllData();
+  document.getElementById("import-status").textContent = "Match deleted.";
+}
+
+/* ============================================================
+   PLAYER STATS LOGIC
+   ============================================================ */
+
+let currentStatsTab = "goals";
+
+function switchStatsTab(tab, btn) {
+  currentStatsTab = tab;
+  document.querySelectorAll('.stats-nav .nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  
+  const title = document.getElementById("stats-title");
+  const valueHeader = document.getElementById("stats-value-header");
+  
+  if (title && valueHeader) {
+    if (tab === 'goals') { title.textContent = "Golden Boot (Goals)"; valueHeader.textContent = "Goals"; }
+    if (tab === 'assists') { title.textContent = "Playmaker Award (Assists)"; valueHeader.textContent = "Assists"; }
+    if (tab === 'yellow') { title.textContent = "Discipline (Yellow Cards)"; valueHeader.textContent = "Yellows"; }
+    if (tab === 'red') { title.textContent = "Discipline (Red Cards)"; valueHeader.textContent = "Reds"; }
+    if (tab === 'cleansheets') { title.textContent = "Golden Glove (Clean Sheets)"; valueHeader.textContent = "Clean Sheets"; }
+    if (tab === 'rating') { title.textContent = "Top Rated Players (Avg Rating)"; valueHeader.textContent = "Avg Rating"; }
+  }
+
+  renderNewStats();
+}
+
+function renderNewStats() {
+  const tbody = document.getElementById("stats-body");
+  if (!tbody) return;
+
+  let allPlayers = [];
+  
+  const statsSource = window.CURRENT_PLAYER_STATS || BASE_PLAYER_STATS;
+
+  for (const [team, players] of Object.entries(statsSource)) {
+    for (const p of players) {
+      const playerData = {
+        name: p[0],
+        apps: p[1] || 0, // Appearances
+        starts: p[2] || 0, // Starts
+        subApps: p[3] || 0, // Substitute Appearances
+        team: team,
+        goals: p[4] || 0,
+        assists: p[5] || 0,
+        yellow: p[6] || 0,
+        red: p[7] || 0,
+        cleansheets: p[8] || 0,
+        rating: p[9] ? parseFloat(p[9]) : 0
+      };
+      
+      if (playerData.rating > 0) {
+        allPlayers.push(playerData);
+      }
+    }
+  }
+
+  allPlayers.sort((a, b) => {
+    if (currentStatsTab === 'goals') return b.goals - a.goals || b.rating - a.rating;
+    if (currentStatsTab === 'assists') return b.assists - a.assists || b.rating - a.rating;
+    if (currentStatsTab === 'yellow') return b.yellow - a.yellow || b.rating - a.rating;
+    if (currentStatsTab === 'red') return b.red - a.red || b.rating - a.rating;
+    if (currentStatsTab === 'cleansheets') return b.cleansheets - a.cleansheets || b.rating - a.rating;
+    if (currentStatsTab === 'rating') return b.rating - a.rating;
+    return 0;
+  });
+
+  const filtered = allPlayers.filter(p => {
+    if (currentStatsTab === 'goals') return p.goals > 0;
+    if (currentStatsTab === 'assists') return p.assists > 0;
+    if (currentStatsTab === 'yellow') return p.yellow > 0;
+    if (currentStatsTab === 'red') return p.red > 0;
+    if (currentStatsTab === 'cleansheets') return p.cleansheets > 0;
+    if (currentStatsTab === 'rating') return p.rating > 0;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4">No data recorded yet.</td></tr>`;
     return;
   }
 
-  function toggleCard(header) {
-    const card = header.closest(".match-card");
+  tbody.innerHTML = filtered.slice(0, 50).map((p, index) => {
+    let value = 0;
+    if (currentStatsTab === 'goals') value = p.goals;
+    if (currentStatsTab === 'assists') value = p.assists;
+    if (currentStatsTab === 'yellow') value = p.yellow;
+    if (currentStatsTab === 'red') value = p.red;
+    if (currentStatsTab === 'cleansheets') value = p.cleansheets;
+    if (currentStatsTab === 'rating') value = p.rating.toFixed(2);
 
-    if (!card) return;
+    // Format the appearances as (Starts|Subs)
+    const appString = `(${p.starts}|${p.subApps})`;
 
-    const isOpen = card.classList.toggle("open");
-
-    header.setAttribute("aria-expanded", String(isOpen));
-  }
-
-  container.addEventListener("click", event => {
-    const header = event.target.closest(".match-header");
-
-    if (header && header.closest(".match-card")) {
-      toggleCard(header);
-    }
-  });
-
-  container.addEventListener("keydown", event => {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-
-    const header = event.target.closest(".match-header");
-
-    if (!header) return;
-
-    event.preventDefault();
-    toggleCard(header);
-  });
-
-  container.dataset.eventsAttached = "true";
+    return `
+      <tr>
+        <td><strong>${index + 1}</strong></td>
+        <td>
+          <strong>${escapeHTML(p.name)}</strong> 
+          <span style="color: #94a3b8; font-size: 0.85em;">${appString}</span>
+        </td>
+        <td>${escapeHTML(p.team)}</td>
+        <td><strong>${value}</strong></td>
+      </tr>
+    `;
+  }).join("");
 }
 
-// Keep these functions available to the existing HTML's inline handlers.
+/* ============================================================
+   GOAL & ASSIST REVIEW SYSTEM
+   ============================================================ */
+
+let goalReviewDraft = null;
+
+function getPlayersFromLineups(match) {
+  const playersByTeam = { [match.home]: [], [match.away]: [] };
+  let currentTeam = null;
+
+  for (const rawLine of match.lineups) {
+    const line = rawLine.trim().replace(/^#{1,6}\s*/, "").trim();
+    if (!line) continue;
+    const heading = normalizeTeam(line.replace(/:\s*$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim());
+    if (TEAMS.includes(heading) && playersByTeam[heading]) { currentTeam = heading; continue; }
+    if (!currentTeam) continue;
+    
+    const position = line.match(/^[A-Z][A-Z0-9-]*:\s*(.+)$/i);
+    if (position && !/^SUB$/i.test(position[0].split(":")[0])) {
+      const player = position[1].replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+-\s+\d+(?:\.\d+)?\s*$/, "").trim();
+      if (player) playersByTeam[currentTeam].push(player);
+      continue;
+    }
+    const substitutes = line.match(/^SUB:\s*(.+)$/i);
+    if (substitutes) {
+      substitutes[1].split(",").forEach(entry => {
+        const player = entry.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+-\s+\d+(?:\.\d+)?\s*$/, "").trim();
+        if (player) playersByTeam[currentTeam].push(player);
+      });
+    }
+  }
+  return playersByTeam;
+}
+
+function renderGoalReview() {
+  const panel = document.getElementById("goal-review-results");
+  if (!panel || !goalReviewDraft) return;
+  const savedReviews = getSavedReviews();
+  const totalGoals = goalReviewDraft.matches.reduce((total, match) => total + match.goals.length, 0);
+
+  let html = `<div class="goal-review-heading"><h3>Goal &amp; Assist Review</h3><p>${goalReviewDraft.matches.length} match(es) found. ${totalGoals} goal(s) detected.</p></div>`;
+
+  goalReviewDraft.matches.forEach((match, matchIndex) => {
+    html += `<div class="goal-review-match"><h4>GW ${match.gw} — ${escapeHTML(match.home)} ${match.homeScore}–${match.awayScore} ${escapeHTML(match.away)}</h4>`;
+    if (!match.goals.length) html += "<p>No goals detected in this match.</p>";
+
+    match.goals.forEach((goal, goalIndex) => {
+      const confirmedGoal = savedReviews[match.id]?.confirmed ? savedReviews[match.id].goals.find(saved => saved.minute === goal.minute && saved.player.toLowerCase() === goal.player.toLowerCase()) : null;
+      const suggested = confirmedGoal ? confirmedGoal.assister : goal.assister;
+      const options = goal.options.map(player => `<option value="${escapeHTML(player)}" ${player.toLowerCase() === (suggested || "").toLowerCase() ? "selected" : ""}>${escapeHTML(player)}</option>`).join("");
+
+      html += `
+        <div class="goal-review-item">
+          <div class="goal-review-scorer"><strong>${escapeHTML(goal.minute)} — ${escapeHTML(goal.player)}</strong><span>${escapeHTML(goal.team)}</span>${goal.ownGoal ? '<span class="review-warning">Own goal</span>' : ""}</div>
+          <label>Assister</label>
+          <select class="goal-assister-select" data-match="${matchIndex}" data-goal="${goalIndex}">
+            <option value="None" ${!suggested ? "selected" : ""}>No assist / Unassigned</option>
+            ${options}
+          </select>
+        </div>
+      `;
+    });
+    html += "</div>";
+  });
+  html += `<button type="button" id="confirm-goal-reviews">Confirm &amp; Import Matches</button>`;
+  panel.innerHTML = html;
+}
+
+function confirmGoalReviews() {
+  if (!goalReviewDraft) return;
+  const editingId = window.editingMatchId;
+  const isEditing = Boolean(editingId);
+  const existingRaw = getSavedRawLogs();
+  const savedReviews = { ...getSavedReviews() };
+  if (isEditing) delete savedReviews[editingId];
+
+  goalReviewDraft.matches.forEach((match, matchIndex) => {
+    const goals = match.goals.map((goal, goalIndex) => {
+      const select = document.querySelector(`.goal-assister-select[data-match="${matchIndex}"][data-goal="${goalIndex}"]`);
+      return { minute: goal.minute, player: goal.player, team: goal.team, assister: select?.value === "None" ? "" : select?.value, ownGoal: goal.ownGoal };
+    });
+    savedReviews[match.id] = { gw: match.gw, home: match.home, away: match.away, goals, confirmed: true, confirmedAt: new Date().toISOString() };
+  });
+
+  let updatedRaw;
+  if (isEditing) {
+    const lines = existingRaw.split(/\r?\n/);
+    const headerRegex = /^([A-Za-zÀ-ÿ0-9\s\-&'.]+?)\s+(\d+)\s*[-–]\s*(\d+)\s+([A-Za-zÀ-ÿ0-9\s\-&'.]+)$/;
+    let currentGW = 12, start = -1, end = lines.length;
+
+    for (let i = 0; i < lines.length; i++) {
+      const gwMatch = lines[i].trim().match(/^GW\s*(\d+)/i);
+      if (gwMatch) { currentGW = Number.parseInt(gwMatch[1], 10); continue; }
+      const header = lines[i].trim().match(headerRegex);
+      if (header && `${currentGW}|${normalizeTeam(header[1])}|${normalizeTeam(header[4])}` === editingId) { start = i; break; }
+    }
+    if (start === -1) return alert("Original match not found.");
+
+    for (let i = start + 1; i < lines.length; i++) {
+      if (/^GW\s*\d+/i.test(lines[i].trim()) || headerRegex.test(lines[i].trim())) { end = i; break; }
+    }
+
+    const replacementLines = goalReviewDraft.raw.split(/\r?\n/).filter(l => !/^GW\s*\d+/i.test(l.trim()));
+    while (replacementLines.length && replacementLines[0].trim() === "") replacementLines.shift();
+    
+    updatedRaw = [...lines.slice(0, start), ...replacementLines, ...lines.slice(end)].join("\n");
+  } else {
+    updatedRaw = existingRaw.trim() ? `${existingRaw.trim()}\n\n${goalReviewDraft.raw}` : goalReviewDraft.raw;
+  }
+
+  saveReviews(savedReviews);
+  saveRawLogs(updatedRaw);
+  document.getElementById("goal-review-results").innerHTML = "<p>Matches and confirmed contributions saved successfully.</p>";
+  document.getElementById("raw-match-input").value = "";
+  goalReviewDraft = null;
+  window.editingMatchId = null;
+  buildAllData();
+}
+
+function analyseGoals() {
+  const input = document.getElementById("raw-match-input");
+  const raw = input.value.trim();
+  if (!raw) return;
+  const matches = parseRawLogs(raw);
+  if (!matches.length) return;
+
+  const existingIds = new Set(parseRawLogs(getSavedRawLogs()).map(m => m.id));
+  const duplicates = matches.filter(m => existingIds.has(m.id) && m.id !== window.editingMatchId);
+  if (duplicates.length) return;
+
+  for (const match of matches) {
+    const playersByTeam = getPlayersFromLineups(match);
+    match.goals = match.goals.map(goal => {
+      const options = (playersByTeam[goal.team] || []).filter(p => p.toLowerCase() !== goal.player.toLowerCase());
+      if (goal.assister && !options.some(p => p.toLowerCase() === goal.assister.toLowerCase())) options.push(goal.assister);
+      return { ...goal, options: goal.ownGoal ? [] : options };
+    });
+  }
+
+  goalReviewDraft = { raw, matches };
+  renderGoalReview();
+}
+
+function initialiseGoalReviewUI() {
+  const importTab = document.getElementById("tab-import");
+  if (!importTab || document.getElementById("goal-review-panel")) return;
+
+  importTab.insertAdjacentHTML("beforeend", `
+    <div id="goal-review-panel" class="goal-review-panel">
+      <h3>Goal &amp; Assist Review</h3>
+      <p>Analyse your pasted match logs and review the suggested scorers and assisters before importing.</p>
+      <button type="button" id="analyse-goals-button">Analyse Goals</button>
+      <div id="goal-review-results"></div>
+    </div>
+  `);
+
+  document.getElementById("analyse-goals-button").addEventListener("click", analyseGoals);
+  importTab.addEventListener("click", event => {
+    if (event.target.id === "confirm-goal-reviews") confirmGoalReviews();
+  });
+}
+// Expose functions to the global window object for HTML inline handlers
 window.switchTab = switchTab;
 window.renderMatches = renderMatches;
 window.importMatches = importMatches;
 window.resetToDefault = resetToDefault;
+window.editMatch = editMatch;
+window.deleteMatch = deleteMatch;
+window.switchStatsTab = switchStatsTab;
+window.analyseGoals = analyseGoals;
+window.clearAllImportedLogs = clearAllImportedLogs;
 
-// Start the app after the HTML elements exist.
-attachMatchCardEvents();
-buildAllData();
+document.addEventListener("DOMContentLoaded", () => {
+  const matchesList = document.getElementById("matches-list");
+
+  matchesList?.addEventListener("click", e => {
+    const editBtn = e.target.closest(".edit-match-button");
+    if (editBtn) return editMatch(editBtn.dataset.matchId);
+
+    const deleteBtn = e.target.closest(".delete-match-button");
+    if (deleteBtn) return deleteMatch(deleteBtn.dataset.matchId);
+
+    const header = e.target.closest(".match-header");
+    if (header) {
+      const card = header.closest(".match-card");
+      if (card) {
+        const isOpen = card.classList.toggle("open");
+        header.setAttribute("aria-expanded", String(isOpen));
+      }
+    }
+  });
+
+  document.getElementById("clear-all-logs-button")?.addEventListener("click", clearAllImportedLogs);
+
+  initialiseGoalReviewUI();
+  buildAllData();
+  switchStatsTab("goals", document.querySelector(".stats-nav .nav-btn"));
+});
