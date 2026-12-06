@@ -3,7 +3,7 @@ const CLUBS = [
     name: "Arsenal", manager: "Hermo Vitez", badge: "",
     finishes: { "22/23": "4th", "23/24": "1st 🏆", "24/25": "1st 🏆", "25/26": "6th" },
     players: [
-      { name: "Vaelyn", age: "16 → 17", ovr: 87, prog: "90 → 87", gender: "Female", nat: "US", pos: "CM/CDM/CAM", note: "Promoted in October 2025 from academy" },
+      { name: "Vaelyn", age: "16 → 17", ovr: 87, prog: "90 → 87", gender: "Female", nat: "US", pos: "CM/CDM/CAM", note: "Promoted in October 2025 from academy, 2026 World Cup Winner" },
       { name: "Ribi", age: "18 → 19", ovr: 86, prog: "90 → 86", gender: "Female", nat: "Planeterian North", pos: "CAM/CM/ST", note: "Signed from Planet Team for £11M in 2025; Brother of Pleco & Sister to Piscla" },
       { name: "Josh", age: "22", ovr: 86, prog: "90 → 86", gender: "Male", nat: "US", pos: "GK", note: "" },
       { name: "Mark", age: "16 → 17", ovr: 84, prog: "89 → 84", gender: "Male", nat: "English", pos: "RW/ST/CM/RB", note: "Promoted from academy in 2023" },
@@ -49,7 +49,7 @@ const CLUBS = [
       { name: "Evangeline", age: "18", ovr: 81, prog: "84 → 81", gender: "Female", nat: "US", pos: "CM", note: "" },
       { name: "Marco", age: "16", ovr: 80, prog: "84 → 80", gender: "Male", nat: "Norwegian", pos: "LW/LM", note: "" },
       { name: "Alissa", age: "18", ovr: 80, prog: "84 → 80", gender: "Female", nat: "Norwegian", pos: "ST", note: "" },
-      { name: "Dahila", age: "20", ovr: 80, prog: "83 → 80", gender: "Female", nat: "Swedish", pos: "GK", note: "" },
+      { name: "Dahlia", age: "20", ovr: 80, prog: "83 → 80", gender: "Female", nat: "Swedish", pos: "GK", note: "" },
       { name: "Melianna", age: "18", ovr: 79, prog: "83 → 79", gender: "Female", nat: "UK", pos: "RW/RM", note: "Promoted from academy in August 2026" },
       { name: "Jessianna", age: "18", ovr: 78, prog: "83 → 78", gender: "Female", nat: "Canadian", pos: "LB", note: "" },
       { name: "Jadevrie", age: "16", ovr: 77, prog: "82 → 77", gender: "Female", nat: "US", pos: "RB", note: "" },
@@ -63,8 +63,8 @@ const CLUBS = [
     name: "Clank Team", manager: "Ben Bolts", badge: "",
     finishes: { "22/23": "6th", "23/24": "19th", "24/25": "N/A", "25/26": "12th" },
     players: [
-      { name: "Clank", age: "19", ovr: 84, prog: "86 → 88 → 84", gender: "Male", nat: "US", pos: "CM", note: "" },
-      { name: "Rachet", age: "21", ovr: 83, prog: "86 → 88 → 83", gender: "Male", nat: "US", pos: "ST", note: "" },
+      { name: "Clank", age: "19", ovr: 84, prog: "86 → 88 → 84", gender: "Male", nat: "US", pos: "CM", note: "2026 World Cup Winner" },
+      { name: "Rachet", age: "21", ovr: 83, prog: "86 → 88 → 83", gender: "Male", nat: "US", pos: "ST", note: "2026 World Cup Winner" },
       { name: "Sanmi", age: "19", ovr: 83, prog: "83 → 85 → 87 → 83", gender: "Female", nat: "US", pos: "LW", note: "" },
       { name: "Ranmo", age: "20", ovr: 80, prog: "83 → 85 → 80", gender: "Male", nat: "US", pos: "RW", note: "" },
       { name: "Klash", age: "21", ovr: 80, prog: "83 → 80", gender: "Male", nat: "US", pos: "CB", note: "" },
@@ -209,7 +209,8 @@ const CLUBS = [
       { name: "Züma", age: "19", ovr: 80, prog: "82 → 80", gender: "Male", nat: "US", pos: "CB", note: "" },
       { name: "Urina", age: "22", ovr: 80, prog: "81 → 80", gender: "Female", nat: "Planeterian North", pos: "LB", note: "" },
       { name: "Nerima", age: "19", ovr: 80, prog: "80", gender: "Female", nat: "Planeterian North", pos: "RB", note: "" },
-      { name: "Macti", age: "16", ovr: 80, prog: "79 → 80", gender: "Male", nat: "Planeterian North", pos: "CM", note: "" }
+      { name: "Macti", age: "16", ovr: 80, prog: "79 → 80", gender: "Male", nat: "Planeterian North", pos: "CM", note: "" },
+      { name: "Merina", age: "22", ovr: 79, prog: "79", gender: "Female", nat: "Planeterian North", pos: "RB", note: "" },
     ]
   },
   {
@@ -384,6 +385,7 @@ const CLUBS = [
   }
 ];
 
+
 const LORE_CARDS = [
   {
     tag: "Ballon d'Or & World Cup", style: "gold",
@@ -430,6 +432,7 @@ const LORE_CARDS = [
   }
 ];
 
+
 const RIVALRY_GROUPS = [
   {
     title: "Planetary Derbies",
@@ -462,6 +465,7 @@ const RIVALRY_GROUPS = [
     ]
   }
 ];
+
 
 const PAST_TABLES = {
   "2025/26": [
@@ -554,9 +558,11 @@ const PAST_TABLES = {
   ]
 };
 
+
 let selectedClubIndex = 0;
 let posFilter = 'ALL';
 let isAllView = false; // NEW: Tracks if we are in the "All" tab
+
 
 function switchTab(tabId, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -565,12 +571,13 @@ function switchTab(tabId, btn) {
   btn.classList.add('active');
 }
 
+
 function initTeamPills() {
   const wrap = document.getElementById('team-pills');
-  
+ 
   // Create the "ALL" button first
   let html = `<button class="team-pill" onclick="selectAll(this)"><span>All Players</span></button>`;
-  
+ 
   // Then add all the clubs
   html += CLUBS.map((c, idx) => `
     <button class="team-pill ${idx === 0 ? 'active' : ''}" onclick="selectClub(${idx}, this)">
@@ -578,9 +585,10 @@ function initTeamPills() {
       ${c.badge ? `<span class="pill-badge">${c.badge}</span>` : ''}
     </button>
   `).join('');
-  
+ 
   wrap.innerHTML = html;
 }
+
 
 function selectClub(idx, btn) {
   isAllView = false;
@@ -591,11 +599,12 @@ function selectClub(idx, btn) {
   renderPlayers();
 }
 
+
 function selectAll(btn) {
   isAllView = true;
   document.querySelectorAll('.team-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
-  
+ 
   // Change the banner for the All view
   document.getElementById('club-banner').innerHTML = `
     <div class="club-title">
@@ -608,6 +617,7 @@ function selectAll(btn) {
   renderPlayers();
 }
 
+
 function setPosFilter(pos, btn) {
   posFilter = pos;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -615,12 +625,14 @@ function setPosFilter(pos, btn) {
   renderPlayers();
 }
 
+
 function getOvrClass(ovr) {
   if (ovr >= 90) return 'ovr-90';
   if (ovr >= 85) return 'ovr-85';
   if (ovr >= 80) return 'ovr-80';
   return 'ovr-75';
 }
+
 
 function matchesPos(posStr, filter) {
   if (filter === 'ALL') return true;
@@ -631,6 +643,7 @@ function matchesPos(posStr, filter) {
   if (filter === 'FWD') return /\b(ST|LW|RW|CF)\b/.test(p);
   return true;
 }
+
 
 function renderClubBanner() {
   const c = CLUBS[selectedClubIndex];
@@ -643,6 +656,7 @@ function renderClubBanner() {
       <span class="pos">${pos}</span>
     </div>
   `).join('');
+
 
   document.getElementById('club-banner').innerHTML = `
     <div class="club-title">
@@ -657,8 +671,10 @@ function renderClubBanner() {
   `;
 }
 
+
 function renderPlayers() {
   const rawQuery = document.getElementById('player-search').value.trim().toLowerCase();
+  const sortValue = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'default';
 
   let list = [];
   if (isAllView) {
@@ -667,7 +683,7 @@ function renderPlayers() {
     list = CLUBS[selectedClubIndex].players.map(p => ({ ...p, club: CLUBS[selectedClubIndex].name }));
   }
 
-  const filtered = list.filter(p => {
+  let filtered = list.filter(p => {
     const textMatch =
       !rawQuery ||
       p.name.toLowerCase().includes(rawQuery) ||
@@ -678,6 +694,19 @@ function renderPlayers() {
     return textMatch && matchesPos(p.pos, posFilter);
   });
 
+  // --- SORTING LOGIC ---
+  if (sortValue === 'ovr-desc') {
+    filtered.sort((a, b) => b.ovr - a.ovr);
+  } else if (sortValue === 'ovr-asc') {
+    filtered.sort((a, b) => a.ovr - b.ovr);
+  } else if (sortValue === 'name-asc') {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortValue === 'name-desc') {
+    filtered.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sortValue === 'team-asc') {
+    filtered.sort((a, b) => a.club.localeCompare(b.club));
+  }
+
   const tbody = document.getElementById('squad-tbody');
   if (!filtered.length) {
     tbody.innerHTML = `<tr><td colspan="8">No players match your filter.</td></tr>`;
@@ -687,8 +716,8 @@ function renderPlayers() {
   tbody.innerHTML = filtered.map(p => `
     <tr>
       <td>
-        <strong>${p.name}</strong>
-        ${isAllView ? `<span class="note-text">(${p.club})</span>` : ''}
+        <strong style="cursor: pointer; text-decoration: underline; text-decoration-color: #334155;" onclick="openPlayerModal('${escapeHTML(p.name)}', '${escapeHTML(p.club || CLUBS[selectedClubIndex].name)}')">${escapeHTML(p.name)}</strong>
+        ${isAllView ? `<span class="note-text">(${escapeHTML(p.club)})</span>` : ''}
       </td>
       <td><span class="ovr-badge ${getOvrClass(p.ovr)}">${p.ovr}</span></td>
       <td>${p.prog}</td>
@@ -701,6 +730,7 @@ function renderPlayers() {
   `).join('');
 }
 
+
 function renderLore() {
   document.getElementById('lore-grid').innerHTML = LORE_CARDS.map(card => `
     <div class="card">
@@ -711,6 +741,7 @@ function renderLore() {
     </div>
   `).join('');
 }
+
 
 function renderRivalries() {
   document.getElementById('rivalries-grid').innerHTML = RIVALRY_GROUPS.map(g => `
@@ -728,6 +759,7 @@ function renderRivalries() {
     </div>
   `).join('');
 }
+
 
 function renderPastTable(season, btn) {
   if (btn) {
@@ -750,6 +782,7 @@ function renderPastTable(season, btn) {
   `).join('');
 }
 
+
 document.addEventListener('DOMContentLoaded', () => {
   initTeamPills();
   renderClubBanner();
@@ -757,4 +790,92 @@ document.addEventListener('DOMContentLoaded', () => {
   renderLore();
   renderRivalries();
   renderPastTable('2025/26');
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function normalizePlayerKey(name) {
+  const clean = String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  if (clean === "dahila") return "dahlia";
+  return clean;
+}
+
+function closePlayerModal() {
+  const modal = document.getElementById("player-modal");
+  if (modal) modal.style.display = "none";
+}
+
+function openPlayerModal(playerName, teamName) {
+  let statsSource = {};
+  try {
+    const liveStats = localStorage.getItem("pl_2026_27_live_stats");
+    if (liveStats) statsSource = JSON.parse(liveStats);
+  } catch (e) {
+    console.warn("Could not load live stats.");
+  }
+
+  const targetKey = normalizePlayerKey(playerName);
+  let playerData = null;
+
+  if (statsSource[teamName]) {
+    playerData = statsSource[teamName].find(
+      p => normalizePlayerKey(p[0]) === targetKey
+    );
+  }
+
+  const club = CLUBS.find(c => c.name === teamName);
+  const lorePlayer = club?.players.find(
+    p => normalizePlayerKey(p.name) === targetKey
+  );
+
+  if (!playerData && lorePlayer) {
+    playerData = [lorePlayer.name, 0, 0, 0, 0, 0, 0, 0, 0, null];
+  }
+
+  if (!playerData) {
+    alert("Could not find stats for " + playerName);
+    return;
+  }
+
+  const [name, apps, starts, subApps, goals, assists, yellow, red, cleansheets, rating] = playerData;
+
+  let ovrColor = "#10b981";
+  if (rating >= 8.0) ovrColor = "#fbbf24";
+  else if (rating && rating < 7.0) ovrColor = "#ef4444";
+
+  const modal = document.getElementById("player-modal");
+  document.getElementById("player-modal-body").innerHTML = `
+    <div class="modal-header">
+      <div class="modal-ovr" style="background: ${ovrColor}; color: #0f172a;">
+        ${rating ? Number(rating).toFixed(2) : "—"}
+      </div>
+      <div class="modal-title">
+        <h2>${escapeHTML(lorePlayer ? lorePlayer.name : name)}</h2>
+        <p>${escapeHTML(teamName)}${lorePlayer ? ` • ${escapeHTML(lorePlayer.pos)} • ${lorePlayer.ovr} OVR` : ""}</p>
+      </div>
+    </div>
+    <div class="modal-stats-grid">
+      <div class="stat-box"><span>Appearances</span><strong>${apps} (${starts}|${subApps})</strong></div>
+      <div class="stat-box"><span>Goals</span><strong>${goals}</strong></div>
+      <div class="stat-box"><span>Assists</span><strong>${assists}</strong></div>
+      <div class="stat-box"><span>Clean Sheets</span><strong>${cleansheets}</strong></div>
+      <div class="stat-box"><span>Yellow Cards</span><strong>${yellow}</strong></div>
+      <div class="stat-box"><span>Red Cards</span><strong>${red}</strong></div>
+    </div>
+  `;
+
+  modal.style.display = "flex";
+}
+
+document.addEventListener("click", e => {
+  const modal = document.getElementById("player-modal");
+  if (modal && e.target === modal) closePlayerModal();
 });
